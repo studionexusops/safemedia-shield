@@ -302,6 +302,9 @@ print('RESULT_JSON:' + JSON.stringify({{ enHtml, jaHtml }}));
         for m in (fn_norm, fn_collect, fn_map, fn_lookup, fn_build):
             self.assertIsNotNone(m)
 
+        if not os.path.exists(JSC_BIN):
+            self.skipTest("JSC binary not available")
+
         raw_ts_funcs = "\n\n".join(m.group(0) for m in (fn_norm, fn_collect, fn_map, fn_lookup, fn_build) if m)
         js_funcs = (
             raw_ts_funcs
