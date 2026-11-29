@@ -28,7 +28,7 @@ bucket_name = "safemedia-snapshots-staging"
 
 [env.staging.vars]
 ENVIRONMENT = "production"
-SHOPIFY_SHOP = "safemedia-test-20261011.myshopify.com"
+SHOPIFY_SHOP = "adfeed-clean-staging-yvoixkus.myshopify.com"
 SHOPIFY_API_KEY = "<STAGING_SHOPIFY_API_KEY>"
 APP_URL = "https://safemedia-shield-worker-staging.safemedia.workers.dev"
 BILLING_TEST_MODE = "true"
