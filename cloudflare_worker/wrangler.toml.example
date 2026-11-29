@@ -1,0 +1,35 @@
+# Template for cloudflare_worker/wrangler.toml (actual wrangler.toml is gitignored)
+name = "safemedia-shield-worker"
+main = "src/index.ts"
+compatibility_date = "2024-04-01"
+account_id = "<CLOUDFLARE_ACCOUNT_ID>"
+
+[[r2_buckets]]
+binding = "SNAPSHOT_BUCKET"
+bucket_name = "safemedia-snapshots"
+
+[vars]
+ENVIRONMENT = "production"
+SHOPIFY_SHOP = "safemedia-test-20261011.myshopify.com"
+SHOPIFY_API_KEY = "<PRODUCTION_SHOPIFY_API_KEY>"
+APP_URL = "https://safemedia-shield-worker.safemedia.workers.dev"
+BILLING_TEST_MODE = "false"
+RUNPOD_ENDPOINT_ID = "<RUNPOD_ENDPOINT_ID>"
+
+# ==============================================================================
+# Staging Environment (Isolated Worker & R2 Bucket; shares RunPod endpoint)
+# ==============================================================================
+[env.staging]
+name = "safemedia-shield-worker-staging"
+
+[[env.staging.r2_buckets]]
+binding = "SNAPSHOT_BUCKET"
+bucket_name = "safemedia-snapshots-staging"
+
+[env.staging.vars]
+ENVIRONMENT = "production"
+SHOPIFY_SHOP = "adfeed-clean-staging-yvoixkus.myshopify.com"
+SHOPIFY_API_KEY = "<STAGING_SHOPIFY_API_KEY>"
+APP_URL = "https://safemedia-shield-worker-staging.safemedia.workers.dev"
+BILLING_TEST_MODE = "true"
+RUNPOD_ENDPOINT_ID = "<RUNPOD_ENDPOINT_ID>"

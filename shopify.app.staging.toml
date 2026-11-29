@@ -1,0 +1,44 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+# Staging Shopify App configuration (isolated from production shopify.app.toml).
+# Replace client_id below with the Client ID of your staging app from Shopify Partner Dashboard,
+# then deploy with: shopify app deploy --config staging
+
+client_id = "4125ab24a32f9c4f079ac9dd26e295e7"
+name = "AdFeed Clean (Staging)"
+handle = "adfeed-clean-staging"
+application_url = "https://safemedia-shield-worker-staging.safemedia.workers.dev"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = false
+
+[access_scopes]
+scopes = "read_products,write_products"
+
+[auth]
+redirect_urls = [
+  "https://safemedia-shield-worker-staging.safemedia.workers.dev/api/auth/callback"
+]
+
+[webhooks]
+api_version = "2024-10"
+
+[[webhooks.subscriptions]]
+topics = ["app/uninstalled"]
+uri = "https://safemedia-shield-worker-staging.safemedia.workers.dev/webhooks/app/uninstalled"
+
+[[webhooks.subscriptions]]
+topics = ["products/create"]
+uri = "https://safemedia-shield-worker-staging.safemedia.workers.dev/webhooks/products/create"
+
+[[webhooks.subscriptions]]
+topics = ["products/update"]
+uri = "https://safemedia-shield-worker-staging.safemedia.workers.dev/webhooks/products/update"
+
+[[webhooks.subscriptions]]
+topics = ["products/delete"]
+uri = "https://safemedia-shield-worker-staging.safemedia.workers.dev/webhooks/products/delete"
+
+[[webhooks.subscriptions]]
+compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+uri = "https://safemedia-shield-worker-staging.safemedia.workers.dev/webhooks/compliance"
