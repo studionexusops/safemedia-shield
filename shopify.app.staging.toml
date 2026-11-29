@@ -3,7 +3,7 @@
 # Replace client_id below with the Client ID of your staging app from Shopify Partner Dashboard,
 # then deploy with: shopify app deploy --config staging
 
-client_id = "<STAGING_SHOPIFY_CLIENT_ID>"
+client_id = "4125ab24a32f9c4f079ac9dd26e295e7"
 name = "AdFeed Clean (Staging)"
 handle = "adfeed-clean-staging"
 application_url = "https://safemedia-shield-worker-staging.safemedia.workers.dev"
