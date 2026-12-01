@@ -25,7 +25,22 @@ cloudflare_worker/state/
 .DS_Store
 *.mov
 *.mp4
+*.zip
+*.sqlite
+*.sqlite3
+*.db
 スクリーンショット*.png
+
+# Secrets & Environment Variables
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Build artifacts
+dist/
+build/
 
 # Agent teamwork temporary artifacts
 .agents/teamwork/
