@@ -2,8 +2,10 @@
 
 本リポジトリは MacBook ⇔ Windows (WSL2 Ubuntu) 間の事業継続（BCP）に対応するため、`GEMINI.md` セクション8 に加えて以下の運用ルールを厳守すること。
 
-## 1. タスク完了時の Git Commit & Push 必須化
-- タスク完了時は `.agents/hooks/check_git_sync.py`（Stop hook）および `GEMINI.md` セクション8 に従い、テスト・型チェックを通したうえでトピックブランチへコミット＆プッシュすること。
+## 1. タスク完了時の Git Commit & Push 必須化（staging標準運用）
+- 本番コードは `main` 専用とし、通常の機能改修・バグ修正は `staging` ブランチへ直接コミット＆プッシュすること（本番リリース指示や緊急Hotfix時を除き `main` を直接変更しない）。
+- タスク完了時は `.agents/hooks/check_git_sync.py`（Stop hook）および `GEMINI.md` セクション8 に従い、テスト・型チェックを通したうえで `staging`（または作業ブランチ）へコミット＆プッシュすること。
+- ステージング環境で動作確認後に `staging` → `main` へマージする。緊急Hotfixで `main` を直接修正した場合は、即座に `main` → `staging` へバックマージすること。
 
 ## 2. 機密情報・ローカル限定設定の管理ルール
 - `cloudflare_worker/wrangler.toml`（実設定）および `cloudflare_worker/.dev.vars`（利用時）は Git 管理せず、`~/MEGA/BCP_Secrets/Micro-SaaS/cloudflare_worker/`（Windows WSL2 では `/mnt/c/Users/<WinUser>/MEGA/BCP_Secrets/Micro-SaaS/cloudflare_worker/`）に実体を配置する。

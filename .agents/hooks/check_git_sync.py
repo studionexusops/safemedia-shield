@@ -79,6 +79,17 @@ def evaluate_stop_hook(payload: dict[str, Any]) -> dict[str, str]:
     branch_res = _run_git(repo_dir, ["rev-parse", "--abbrev-ref", "HEAD"])
     branch = branch_res.stdout.strip() if branch_res.returncode == 0 else "current"
 
+    if branch in {"main", "master"}:
+        return {
+            "decision": "continue",
+            "reason": (
+                f"【警告: 本番ブランチ直接変更検知】現在 '{branch}' ブランチ上に未反映の変更があります"
+                f"（未コミット変更: {len(dirty_lines)}件, 未プッシュコミット: {unpushed_count}件）。"
+                "明示的な本番リリースまたは緊急Hotfix指示でない限り、`staging` ブランチへ切り替えてから"
+                "テスト確認・コミット・origin へのプッシュを行ってください。"
+            ),
+        }
+
     return {
         "decision": "continue",
         "reason": (
