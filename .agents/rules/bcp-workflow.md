@@ -11,3 +11,8 @@
 
 ## 3. 大容量アセットの管理ルール
 - 10MB を超える動画・モデル重み・テストデータは Git に含めず、Googleドライブ（`Dev_Assets/Micro-SaaS/`）へ退避し、取得手順を `assets/README.md` または `HANDOFF.md` に記録する。
+
+## 4. Windows (WSL2) 環境でのコマンド実行ルール
+- Windows 版 Antigravity（PowerShell シェル）から本リポジトリ（`\\wsl.localhost\Ubuntu\home\temha\workspace\Micro-SaaS`）のコマンドを実行する場合は、必ず以下の WSL2 経由形式を使用すること（サンドボックス外実行が必要）：
+  `wsl -d Ubuntu -- bash -lc "cd ~/workspace/Micro-SaaS && <コマンド>"`
+- プロジェクト内のスクリプトやスキル参照には `~/.gemini/config/...` 等のマシン固有絶対パスを使用せず、必ずリポジトリルートからの相対パスを使用すること。
