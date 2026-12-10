@@ -266,10 +266,10 @@ flowchart LR
      - `📦 Rolling Generations`（直近最大3世代）
      - `🛡️ Virgin Baseline`（アプリ導入直後の処女原本 `baseline.json`）
   5. 【人間】`🛡️ Virgin Baseline`（初期原本）を選択し、「**Yes, Restore Now**（`#btn-confirm-rollback`）」をクリックする。
-  6. 【人間】10秒以内に復元が完了し、モーダルが閉じて Step 3 直下（`#step3-action-msg`）に完了通知が出るとともに、画面内に **6カラム構成の「Rollback Before vs. After Product Data Comparison」テーブル（`#rollback-comparison-panel`）** がインライン描画されることを確認する。
+  6. 【人間】復元が完了し、モーダルが閉じて Step 3 直下（`#step3-action-msg`）に完了通知が出るとともに、画面内に **6カラム構成の「Rollback Before vs. After Product Data Comparison」テーブル（`#rollback-comparison-panel`）** がインライン描画されることを確認する。
   7. 【AI】Shopify GraphQL `2024-10` の `metafieldsDelete` ミューテーションにより、初期原本時点で存在しなかった **親 `Product` および全 `ProductVariant` のメタフィールド（`safemedia.clean_ad_image_url`, `safemedia.dual_feed_metadata`）が一括完全削除（`PURGED_TO_VIRGIN`）** され、全バリアントの `MediaImage` ID が100%保持されていること、R2補助フィード（`google-shopping.xml` / `feed.json`）も復元状態へ同期されていること、および4世代以上の古いスナップショット作成時に `baseline.json` を残して直近3世代へ自動ローテーションされることを確認する（参照: [`snapshot.ts`](file:///Users/yusuke/antigravity/Micro-SaaS/cloudflare_worker/src/snapshot.ts#L1-L785)）。
 - **正誤判定基準 (PASS条件)**:
-  - 10秒以内に親商品＋全バリアントが完全ロールバックされ、**6カラム比較テーブル**に以下の全項目が正確に表示されること：
+  - 親商品＋全バリアントがエラーなく完全ロールバックされ、**6カラム比較テーブル**に以下の全項目が正確に表示されること：
     1. **Product & ID**（商品名・GID）
     2. **Storefront Media**（`✅ 100% UNCHANGED` ＆ 自社ストア確認リンク）
     3. **Metafield (`safemedia.clean_ad_image_url`)**（`Before Revert` のクリーン画像URLおよびバリアントクリーン件数 `cleanedVariantCount / variantCount` ➔ `After Revert` の `Purged to Virgin (null)` またはスナップショット復元値）
@@ -434,4 +434,4 @@ sequenceDiagram
 5. **シーン 5 (1:40 - 1:55) — サーキットブレーカー即時中断 ＆ Step 2 インライン再開**:
    - バッチ進行中に赤い「⛔ Instant Stop」をクリックして即時停止させ、Step 2 カード直下に出現した「▶️ Resume Protection」ボタン（`#btn-resume-circuit-step2`）をクリックしてスクロールなしで安全に再開・完走させる様子を実演。
 6. **シーン 6 (1:55 - 2:20) — Step 3 タイムマシン復元（Virgin Baseline）＆ 6カラム比較テーブル**:
-   - Step 3「Revert to Previous Snapshot」をクリックし、モーダルのドロップダウン（`#rollback-snapshot-select`）で `🛡️ Virgin Baseline`（または最新バックアップ）を選択して「Yes, Restore Now」を実行。親商品＋全バリアントのメタフィールドが一括復元（または完全消去 `PURGED_TO_VIRGIN`）され、モーダル閉鎖後、画面内に **6カラム構成の「Rollback Before vs. After Product Data Comparison」テーブル** が描画され、10秒以内に完全復元されたことを実演。
+   - Step 3「Revert to Previous Snapshot」をクリックし、モーダルのドロップダウン（`#rollback-snapshot-select`）で `🛡️ Virgin Baseline`（または最新バックアップ）を選択して「Yes, Restore Now」を実行。親商品＋全バリアントのメタフィールドが一括復元（または完全消去 `PURGED_TO_VIRGIN`）され、モーダル閉鎖後、画面内に **6カラム構成の「Rollback Before vs. After Product Data Comparison」テーブル** が描画され、安全に完全復元されたことを実演。

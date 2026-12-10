@@ -533,7 +533,7 @@ export function renderDashboardHtml(shop: string, apiKey: string = "", feedToken
             When you want to revert changes or reset metafields and variant mappings to a previous point in time
           </div>
           <p class="text-xs md:text-sm text-gray-600 leading-relaxed" data-i18n="safety_desc">
-            Instantly revert all metafield values and variant mappings from secure cloud backup in under 10 seconds. Your peace-of-mind safety insurance.
+            Safely revert all metafield values and variant mappings from secure cloud backup in seconds per batch. Your peace-of-mind safety insurance.
           </p>
         </div>
 
@@ -583,7 +583,7 @@ export function renderDashboardHtml(shop: string, apiKey: string = "", feedToken
         <h3 class="text-lg font-bold text-gray-900" data-i18n="modal_title">Restore Store to Previous Backup?</h3>
       </div>
       <p class="text-sm text-gray-600" data-i18n="modal_desc">
-        Your store will be restored from your secure cloud backup within 10 seconds:
+        Your store will be safely restored from your secure cloud backup:
       </p>
       <div class="space-y-1.5 pt-1">
         <label for="rollback-snapshot-select" class="block text-xs font-semibold text-gray-700" data-i18n="modal_select_label">
@@ -830,13 +830,13 @@ export function renderDashboardHtml(shop: string, apiKey: string = "", feedToken
         safety_tag: "Step 3 • Safety Net & Undo",
         safety_title: "1-Click Rollback (Time Machine)",
         safety_when: "When you want to revert changes or reset metafields and variant mappings to a previous point in time",
-        safety_desc: "Instantly revert all metafield values and variant mappings from secure cloud backup in under 10 seconds. Your peace-of-mind safety insurance.",
+        safety_desc: "Safely revert all metafield values and variant mappings from secure cloud backup in seconds per batch. Your peace-of-mind safety insurance.",
         btn_backup_now: "Back Up Store Now",
         btn_restore: "Revert to Previous Snapshot",
         btn_restore_locked: "Revert to Previous Snapshot (Requires Trial)",
         backup_history_toggle: "🗄️ View Stored Backup Points",
         modal_title: "Restore Store to Previous Backup?",
-        modal_desc: "Your store will be restored from your secure cloud backup within 10 seconds:",
+        modal_desc: "Your store will be safely restored from your secure cloud backup:",
         modal_select_label: "Select Backup Point to Restore:",
         modal_select_hint: "Choose from your permanent Virgin Baseline or top 3 recent rolling snapshots.",
         modal_li1: "<strong>Original Product Images:</strong> Restores unmodified image URLs",
@@ -972,13 +972,13 @@ export function renderDashboardHtml(shop: string, apiKey: string = "", feedToken
         safety_tag: "Step 3 • セーフティネット＆復元",
         safety_title: "1クリック・タイムマシン復元（セーフティネット）",
         safety_when: "万一メタフィールドやバリアント状態を元に戻したいときに使います",
-        safety_desc: "万一メタフィールドやバリアント状態を元に戻したいときに使います。10秒以内に保存済みバックアップから完全復元します。",
+        safety_desc: "万一メタフィールドやバリアント状態を元に戻したいときに使います。保存済みバックアップから安全かつ自動で完全復元します。",
         btn_backup_now: "今の状態をバックアップ保存",
         btn_restore: "過去の状態へ復元する",
         btn_restore_locked: "過去の状態へ復元（要トライアル）",
         backup_history_toggle: "🗄️ 保存済みバックアップ履歴を表示",
         modal_title: "ストアをバックアップ時点の状態に戻しますか？",
-        modal_desc: "保存された安全バックアップから、10秒以内に以下のデータを完全復元します：",
+        modal_desc: "保存された安全バックアップから、安全かつ自動で以下のデータを完全復元します：",
         modal_select_label: "復元するバックアップ時点を選択:",
         modal_select_hint: "永続保持される初期原本（Baseline）または直近3世代のスナップショットから選択できます。",
         modal_li1: "<strong>オリジナル商品画像:</strong> 加工前の元画像URLへ復元",
@@ -2789,7 +2789,7 @@ export function renderDashboardHtml(shop: string, apiKey: string = "", feedToken
       const selectedSnapshotId = selectEl ? selectEl.value : undefined;
 
       btn.disabled = true;
-      btn.innerText = currentLang === 'ja' ? '復元中（約10秒）...' : 'Restoring (~10s)...';
+      btn.innerText = currentLang === 'ja' ? '復元中...' : 'Restoring...';
 
       try {
         let offset = 0;

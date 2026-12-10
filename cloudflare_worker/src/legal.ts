@@ -770,7 +770,7 @@ export function renderTermsOfServiceHtml(currentLang: "en" | "ja" = "en", cspNon
       <ul>
         <li><strong>デュアルフィード自動分離配信:</strong> 自社ストアの装飾画像（セール帯・透かし等）には一切手を加えず、Google広告用のクリーン画像のみをAIで生成してShopifyの専用メタフィールド（<code>safemedia.clean_ad_image_url</code>）に自動格納します。</li>
         <li><strong>ゼロUI・常時自動保護:</strong> 商品の新規登録や画像更新（Webhook）をトリガーとして、バックグラウンドで完全自動処理します。</li>
-        <li><strong>1クリック・ロールバック機能:</strong> 変更前に元画像とバリアント紐付けのイミュータブルスナップショットを安全なクラウドストレージに保存し、万一の際も1クリックで10秒以内に完全復元可能です。</li>
+        <li><strong>1クリック・ロールバック機能:</strong> 変更前に元画像とバリアント紐付けのイミュータブルスナップショットを安全なクラウドストレージに保存し、万一の際も1クリックで安全かつ自動で完全復元可能です。</li>
       </ul>
 
       <h2>2. 料金プラン・無料トライアル・課金条件</h2>

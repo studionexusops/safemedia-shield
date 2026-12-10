@@ -1,7 +1,7 @@
 /**
  * Cloud Immutable Snapshot Engine & 1-Click Rollback Manager
  * Saves exact state to Cloudflare R2 before any modification.
- * Enables 10-second complete time-machine recovery with structured Before/After Product Data Diffs.
+ * Enables safe, automated time-machine recovery with structured Before/After Product Data Diffs.
  */
 
 import {

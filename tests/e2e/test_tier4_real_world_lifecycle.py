@@ -162,7 +162,7 @@ class TestTier4RealWorldLifecycle(unittest.TestCase):
         self.assertEqual(wh_data["storefrontImageUrl"], "https://cdn.shopify.com/orig/grey_limited_badge.jpg")
 
     def test_lifecycle_stage6_one_click_rollback_time_machine_safety_net(self):
-        """TC-T4-06: Phase 6: Safety net: 1-Click Rollback restores pre-batch snapshot baseline in <10 seconds."""
+        """TC-T4-06: Phase 6: Safety net: 1-Click Rollback safely restores pre-batch snapshot baseline."""
         # 1. Take snapshot before batch
         store = self.client.app.get_store(PRIMARY_SHOP)
         snap_id = store.create_snapshot()

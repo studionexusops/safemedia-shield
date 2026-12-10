@@ -645,7 +645,7 @@ def render_mock_ui_html(shop: str, store: MockStoreState) -> str:
         </div>
         <div class="layer-3-description mb-4">
           <p class="text-xs text-gray-500" data-i18n="step3_desc">
-            Instantly revert all metafield values and variant mappings from Cloudflare R2 immutable snapshot in under 10 seconds.
+            Safely revert all metafield values and variant mappings from Cloudflare R2 immutable snapshot in seconds per batch.
           </p>
         </div>
         <div class="layer-4-actions flex items-center space-x-3 mb-4">
