@@ -229,6 +229,6 @@ cd /Users/yusuke/antigravity/Micro-SaaS/cloudflare_worker && npx wrangler deploy
 2. **【項目 E-1】緊急停止（Circuit Breaker）＆再開の確認**:
    - 一括処理の進行中に赤い **「⛔ Instant Stop (Circuit Breaker)」** ボタンをクリックし、即座に処理が停止（`🛑 Emergency Stop Active`）すること、および上部の **「▶️ Resume Protection」** で再開できることを確認する。
 3. **【項目 D-2】1クリック・ロールバック実演 ＆ Before/After比較テーブル確認**:
-   - **Step 3「⏮️ Revert to Previous Snapshot」** ➔ **「Yes, Restore Now」** をクリックし、10秒以内にスナップショット時点へロールバックされ、画面下部に **「Rollback Before vs. After Product Data Comparison」** テーブルが描画されることを確認する。
+   - **Step 3「⏮️ Revert to Previous Snapshot」** ➔ **「Yes, Restore Now」** をクリックし、スナップショット時点へ安全にロールバックされ、画面下部に **「Rollback Before vs. After Product Data Comparison」** テーブルが描画されることを確認する。
 4. **【項目 E-2】セキュリティ・テナント隔離・HMAC署名検証の自動監査**:
    - 総合テスト仕様書のグループE-2に従い、不正HMAC（401）、クロステナントアクセス拒否（403）、SSRF拒否（400）を検証して全項目 PASS を完了させる。

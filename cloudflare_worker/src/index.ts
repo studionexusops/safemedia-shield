@@ -1412,6 +1412,17 @@ export function sanitizeUserError(err: unknown): SanitizedErrorResult {
     };
   }
 
+  // 7.5. Rollback Session Expired / Invalid
+  if (lower.includes("rollback session expired")) {
+    return {
+      status: 409,
+      body: {
+        error: "Your rollback session expired. Please start the rollback again.",
+        code: "ROLLBACK_SESSION_EXPIRED",
+      },
+    };
+  }
+
   // 8. Default Safe Fallback (Guarantees zero raw leak, reassures merchant data is safe)
   return {
     status: 500,
@@ -6156,26 +6167,41 @@ function renderOAuthEscapeHtml(authUrl: string): string {
       }
 
       try {
+        const rawOffset = bodyCloneJson?.offset ?? url.searchParams.get("offset");
+        const parsedOffset = typeof rawOffset === "number" ? rawOffset : Number(rawOffset);
+        const offset = Number.isFinite(parsedOffset) && parsedOffset >= 0 ? Math.floor(parsedOffset) : 0;
+        const rollbackSessionId =
+          typeof bodyCloneJson?.rollbackSessionId === "string"
+            ? bodyCloneJson.rollbackSessionId
+            : url.searchParams.get("rollbackSessionId") || undefined;
+
         // Matrix A-2-2 / A-3-2 Guard: Halt any RUNNING batch and clear cached cleanedProductIds
         // so /api/status polling or subsequent resume does not overwrite or skip rolled-back products.
-        const currentJob = await loadShopJobState(env, requestedShop);
-        if (currentJob.status === "RUNNING") {
-          currentJob.status = "CANCELLED";
-          currentJob.estimatedRemainingSec = 0;
-          currentJob.finishedAt = new Date().toISOString();
-          currentJob.cleanedProductIds = [];
-          await saveShopJobState(env, requestedShop, currentJob);
-          await releaseBatchLock(env, requestedShop);
-        } else if (currentJob.cleanedProductIds && currentJob.cleanedProductIds.length > 0) {
-          currentJob.cleanedProductIds = [];
-          await saveShopJobState(env, requestedShop, currentJob);
+        if (offset === 0) {
+          const currentJob = await loadShopJobState(env, requestedShop);
+          if (currentJob.status === "RUNNING") {
+            currentJob.status = "CANCELLED";
+            currentJob.estimatedRemainingSec = 0;
+            currentJob.finishedAt = new Date().toISOString();
+            currentJob.cleanedProductIds = [];
+            await saveShopJobState(env, requestedShop, currentJob);
+            await releaseBatchLock(env, requestedShop);
+          } else if (currentJob.cleanedProductIds && currentJob.cleanedProductIds.length > 0) {
+            currentJob.cleanedProductIds = [];
+            await saveShopJobState(env, requestedShop, currentJob);
+          }
         }
 
         const snapshotIdFromBody = typeof bodyCloneJson?.snapshotId === "string" ? bodyCloneJson.snapshotId : undefined;
         const requestedSnapshotId = snapshotIdFromBody || url.searchParams.get("snapshotId") || undefined;
-        const result = await snapshotEngine.rollbackToSnapshot(variantManager, requestedSnapshotId);
-        // Synchronize R2 Supplemental Ad-Feed cache immediately to match restored snapshot state
-        await syncAdFeedToR2(env, requestedShop, url.origin, undefined, activeToken).catch(() => {});
+        const result = await snapshotEngine.rollbackToSnapshot(variantManager, requestedSnapshotId, {
+          offset,
+          sessionId: rollbackSessionId,
+        });
+        // Synchronize R2 Supplemental Ad-Feed cache only after all rollback chunks complete
+        if (result.completed !== false) {
+          await syncAdFeedToR2(env, requestedShop, url.origin, undefined, activeToken).catch(() => {});
+        }
         return Response.json(result, { headers: corsHeaders });
       } catch (err: unknown) {
         if (

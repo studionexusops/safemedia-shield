@@ -65,7 +65,7 @@ Shopify App Storeで展開されている代表的な画像最適化・編集ア
 | :--- | :---: | :--- | :--- |
 | **① Google広告停止（BAN事故）** | 2社 | 自社ストアで見せたい「透かし・セール帯」と、Google Merchant Center（GMC）が要求する「白抜きクリーン画像」が単一URLで共存できない | **Pure Dual-Feed Smart Routing**<br>自社画像は1ピクセルも触れず、裏側でAIクリーン画像を生成して隠しメタフィールド（`safemedia.clean_ad_image_url`）へ自動格納 |
 | **② バリアント紐付けの喪失** | 4社 | 画像置換時にShopify GraphQLの`ProductImage`と`ProductVariant`の外部キー参照がNULLクリアされる | **Variant Mapping Preserve Layer**<br>処理前にVariant-Media ID完全マッピングを保持し、再バインドをトランザクション保証（損失率0%） |
-| **③ 不可逆な破壊と復元破綻** | 3社 | サーバー代節約のため元画像をインプレース上書きまたは即時破棄し、ロールバックが効かない | **Cloud Immutable Snapshot**<br>Cloudflare R2へ変更前の全データを世代管理保存。1クリック10秒でメタフィールドとバリアント紐付けを完全復元 |
+| **③ 不可逆な破壊と復元破綻** | 3社 | サーバー代節約のため元画像をインプレース上書きまたは即時破棄し、ロールバックが効かない | **Cloud Immutable Snapshot**<br>Cloudflare R2へ変更前の全データを世代管理保存。1クリックでメタフィールドとバリアント紐付けを安全かつ自動で完全復元 |
 | **④ 白枠追加によるデザイン崩壊** | 2社 | アスペクト比統一のため強引に白枠（#FFFFFF）を埋め、透過画像やダークテーマを破壊する | **Non-Destructive AI Inpainting**<br>画像枠を変形せず、テキスト・帯部分のみをAI（LaMa）で背景補完。非マスク領域はガウシアンフェザー合成で100%保持 |
 | **⑤ 一括処理の暴走・停止不能** | 4社 | 数千件の処理キューにキャンセルAPIがなく、長大ジョブが暴走して店舗運営が停止する | **Canary Test & Circuit Breaker**<br>5件限定の安全性検証と、1ミリ秒で処理を全停止できるサーキットブレーカー（`POST /api/batch/abort`） |
 
@@ -118,7 +118,7 @@ graph LR
 | :---: | :--- | :--- | :--- :---: |
 | **優先度1**<br>(最優先) | **Pure Dual-Feed Smart Routing** | 装飾入り画像からAIクリーン画像を自動生成し、Shopify隠しメタフィールド（`safemedia.clean_ad_image_url`）へ格納する。自社表示画像は100%無傷のまま広告配信を完全自動分離。 | **実装完了** |
 | **優先度2** | **Variant Mapping Preserve Layer** | 画像更新時・ロールバック時にShopifyのバリアント紐付け（MediaImage ID）が切れないよう、処理前にマッピングを保存し再バインドを保証する（損失率0%）。 | **実装完了** |
-| **優先度3** | **Cloud Immutable Snapshot & 1-Click Rollback** | カタログ処理前の全商品・バリアント対応表・メタフィールドをCloudflare R2に世代管理保存し、いつでも1クリック10秒で完全復元可能にする。 | **実装完了** |
+| **優先度3** | **Cloud Immutable Snapshot & 1-Click Rollback** | カタログ処理前の全商品・バリアント対応表・メタフィールドをCloudflare R2に世代管理保存し、いつでも1クリックで安全かつ自動で完全復元可能にする。 | **実装完了** |
 | **優先度4** | **Canary Test & Circuit Breaker** | トライアル時の「5件限定カナリアテスト枠（Before/After比較・バリアント確認）」および、ワンクリックで全バックグラウンド処理を1ミリ秒で即時遮断する緊急停止機構（`POST /api/batch/abort`）。 | **実装完了** |
 | **優先度5** | **Shopify Billing Gate** | 月額$65/14日トライアルの課金同意ゲートウェイ制御。未課金時の5件クォータ制御および不正アクセス遮断。 | **実装完了** |
 
@@ -834,7 +834,7 @@ flowchart TD
     subgraph Zone2["Zone 2: Onboarding Tools & Safety Suite 【導入・一括・復元ツール群】"]
         S1["Step 1: Test on 1 Sample Product (Canary Preview)<br>・純粋AI Before/After比較 (自社ストア vs Google広告用)<br>・4大AIテレメトリバッジ (⏱️Time / ✂️Mask / 🧠AI / 🏷️Metafield)<br>・バリアント連動インタラクティブ検証ボタン (selectVariant)<br>・WebP指標 (KB / -% Lighter) 完全排除"]
         S2["Step 2: Sync All Existing Products (Full Catalog Ad-Feed Generation)<br>・既存全商品の非破壊メタフィールド一括生成<br>・リアルタイム進捗プログレスバー<br>・即時中断サーキットブレーカー (Instant Stop)"]
-        S3["Step 3: 1-Click Rollback (Time Machine & Safety Net)<br>・Cloudflare R2世代管理スナップショットから10秒復元<br>・手動バックアップ即時取得 (Back Up Store Now)<br>・R2保存ファイル一覧アコーディオン & 復元確認モーダル"]
+        S3["Step 3: 1-Click Rollback (Time Machine & Safety Net)<br>・Cloudflare R2世代管理スナップショットから安全に自動復元<br>・手動バックアップ即時取得 (Back Up Store Now)<br>・R2保存ファイル一覧アコーディオン & 復元確認モーダル"]
     end
 
     Header --> Zone1
@@ -957,7 +957,7 @@ Step 2 カード（`#card-catalog-sync`）は、既存全商品に対して非�
 ---
 
 #### 3.5.6 Zone 2 Step 3 1クリック復元設計 (Time Machine & Safety Net)
-Step 3 カード（`#card-rollback`）は、万一の場合にストア全体を直前のスナップショット状態へ10秒以内に完全復元する保険（フェイルセーフ）UIです。
+Step 3 カード（`#card-rollback`）は、万一の場合にストア全体を直前のスナップショット状態へ安全かつ自動で完全復元する保険（フェイルセーフ）UIです。
 
 - **手動バックアップ即時取得**: `#btn-take-snapshot`（`📸 Back Up Store Now`）により、処理前の最新ストア状態（全商品、全バリアント、全画像URL、商品説明HTML）をCloudflare R2（`snapshots/{shop}/snap_{id}.json`）へ手動保存可能。完了時および失敗時の成否メッセージはボタン直下のインライン領域（`#step3-action-msg`）に即座に表示され、最下部カードでの操作結果をその場で即座に確認可能。
 - **1クリック復元と復元時点セレクター**:
@@ -971,7 +971,7 @@ Step 3 カード（`#card-rollback`）は、万一の場合にストア全体を
     - `🛡️ 初期原本 [Virgin Baseline] (アプリ導入直後の初期原本)`
     から任意の復元ポイントを選択可能。
   - 不用意な実行を防ぐため、「オリジナル商品画像」「バリアント紐付け」「商品説明文」の復元対象チェックリストを明示。
-  - 「Yes, Restore Now」（`#btn-confirm-rollback`）で選択された `snapshotId` を `POST /api/rollback` に送信し、10秒以内に完全ロールバック。
+  - 「Yes, Restore Now」（`#btn-confirm-rollback`）で選択された `snapshotId` を `POST /api/rollback` に送信し、チャンク分割により安全に完全ロールバック。
 - **R2バックアップファイル・アコーディオン**:
   - `<details>` アコーディオン（`#r2-count`, `#r2-object-list`）を展開することで、Cloudflare R2に世代管理保存されているバックアップJSON一覧（ファイル名・サイズ）を確認可能。
 
@@ -1083,7 +1083,7 @@ Shopifyでは画像メディアが `MediaImage` オブジェクトとして管�
   - 変更処理を開始する前に、ストアの現在状態（全商品、全バリアント、全画像CDN URL、商品説明HTML）を完全なJSONとしてCloudflare R2（`snapshots/{shop}/snap_{id}.json`）に書き込み。
   - 同時に `latest.json` のポインタをアトミックに更新。
 - **1クリック復元（Time Machine Rollback）**:
-  - ロールバック要求時、`latest.json` から直前のスナップショットを読み出し、元の画像とバリアントマッピングを全件復元。平均復旧時間は10秒未満。
+  - ロールバック要求時、`latest.json` から直前のスナップショットを読み出し、元の画像とバリアントマッピングをチャンク分割により全件安全に復元。
 
 ### 4.4 Workers APIゲートウェイ制御ロジック & セキュリティガード
 実装ファイル: [cloudflare_worker/src/index.ts](file:///Users/yusuke/antigravity/Micro-SaaS/cloudflare_worker/src/index.ts)
@@ -1471,7 +1471,7 @@ npx wrangler deploy
 | **Webhookが423エラーを返す** | 管理者がサーキットブレーカー（緊急停止）を発動している | ダッシュボード上部の「`▶️ Resume Protection`」をクリックして保護を再開する。 |
 | **Webhookやテストが402エラーを返す** | 無料サンプル枠（5件）を使い切っている | ダッシュボード上部の「`🚀 Start 14-Day Free Trial ($65/mo)`」をクリックしてトライアルを開始する。 |
 | **推論タイムアウト（HTTP 500）** | RunPod Serverless GPUのコールドスタート遅延 | `runpod_client.ts` のタイムアウト確認、およびRunPodコンソールでEndpoint `cho9rydg8gsc9w` の稼働状況を確認。 |
-| **バリアント画像がズレた** | マーチャントによるShopify側での画像手動削除 | ダッシュボード Zone 2 Step 3 (Safety Net) の「`⏮️ Revert to Previous Snapshot`」ボタンを実行し、R2バックアップから10秒で復元。 |
+| **バリアント画像がズレた** | マーチャントによるShopify側での画像手動削除 | ダッシュボード Zone 2 Step 3 (Safety Net) の「`⏮️ Revert to Previous Snapshot`」ボタンを実行し、R2バックアップから安全に復元。 |
 
 ---
 

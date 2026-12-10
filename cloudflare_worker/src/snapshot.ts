@@ -1,7 +1,7 @@
 /**
  * Cloud Immutable Snapshot Engine & 1-Click Rollback Manager
  * Saves exact state to Cloudflare R2 before any modification.
- * Enables 10-second complete time-machine recovery with structured Before/After Product Data Diffs.
+ * Enables safe, automated time-machine recovery with structured Before/After Product Data Diffs.
  */
 
 import {
@@ -10,13 +10,19 @@ import {
   ProductSnapshot,
   RollbackProductDataDiff,
   RollbackExecutionResult,
+  RollbackSessionState,
   SnapshotSummary,
 } from "./types";
 import { ShopifyVariantManager, ShopifyAuthError } from "./shopify";
 
+// Safe per-invocation product count to stay well below Cloudflare Workers' 50-subrequest limit
+export const ROLLBACK_CHUNK_SIZE = 6;
+const ROLLBACK_SESSION_TTL_MS = 15 * 60 * 1000;
+
 // In-memory fallback cache for development/mocking when R2 is unconfigured
 const MEMORY_SNAPSHOT_STORE: Map<string, StoreSnapshot> = new Map();
 const LAST_ROLLBACK_STORE: Map<string, RollbackExecutionResult> = new Map();
+const ROLLBACK_SESSION_STORE: Map<string, RollbackSessionState> = new Map();
 const MEMORY_BASELINE_POINTER: Map<string, string> = new Map();
 const MEMORY_LATEST_POINTER: Map<string, string> = new Map();
 
@@ -581,15 +587,7 @@ export class SnapshotEngine {
     return [];
   }
 
-  /**
-   * 1-Click Rollback Execution (Time Machine) with Before vs. After Product Data Comparison (Shopify Review 4.5.3).
-   * Captures the live state before reverting, restores variants and metafields from the target R2 snapshot,
-   * and returns the structured per-product Before/After diff array.
-   */
-  async rollbackToSnapshot(
-    variantManager: ShopifyVariantManager,
-    snapshotId?: string
-  ): Promise<RollbackExecutionResult> {
+  private async resolveTargetSnapshot(snapshotId?: string): Promise<StoreSnapshot> {
     let targetSnapshot: StoreSnapshot | null = null;
 
     if (snapshotId) {
@@ -626,129 +624,245 @@ export class SnapshotEngine {
       throw new Error("No snapshot found to rollback to.");
     }
 
-    // 1. Capture live product state right BEFORE executing rollback (for Before vs. After comparison)
-    let liveFetchSucceeded = true;
-    const liveProductsBefore = await variantManager.fetchProductsWithVariants().catch((err: unknown) => {
-      if (err instanceof ShopifyAuthError) throw err;
-      liveFetchSucceeded = false;
-      return [] as ProductSnapshot[];
-    });
-    const beforeProductMap = new Map<string, ProductSnapshot>();
-    for (const lp of liveProductsBefore) {
-      beforeProductMap.set(normalizeProductGid(lp.productId), lp);
-    }
-    const canDetectDeletedFromLiveList = liveFetchSucceeded && liveProductsBefore.length < 250;
+    return targetSnapshot;
+  }
 
-    let restoredCount = 0;
-    const products: ProductSnapshot[] = [...Object.values(targetSnapshot.products)];
-    const snapshotGidSet = new Set<string>(products.map((p) => normalizeProductGid(p.productId)));
-
-    // Matrix B-2-2 Guard: Include any live products added after targetSnapshot was captured that
-    // currently carry safemedia metafields (parent or variant) so rolling back to Virgin Baseline
-    // or an earlier snapshot purges their post-snapshot clean metafields as well.
-    for (const lp of liveProductsBefore) {
-      const normGid = normalizeProductGid(lp.productId);
-      if (!snapshotGidSet.has(normGid)) {
-        const lpVarMap = buildProductVariantCleanMap(lp);
-        if (lp.cleanAdImageUrl || Object.keys(lpVarMap).length > 0) {
-          snapshotGidSet.add(normGid);
-          products.push({
-            ...lp,
-            cleanAdImageUrl: undefined,
-            dualFeedMetadata: undefined,
-            variants: (lp.variants || []).map((v) => ({
-              ...v,
-              cleanAdImageUrl: undefined,
-            })),
-          });
-        }
-      }
-    }
-
-    const revertedAt = new Date().toISOString();
-    const productDataDiffs: RollbackProductDataDiff[] = [];
-
-    // Pre-record in-progress rollback marker so any concurrent webhook arriving during rollback execution is suppressed
-    const preRollbackResult: RollbackExecutionResult = {
-      success: true,
-      restoredCount: 0,
-      restoredProducts: 0,
-      snapshotId: targetSnapshot.snapshotId,
-      snapshotTimestamp: targetSnapshot.createdAt,
-      revertedAt,
-      metafieldsRestored: false,
-      productDataDiffs: products.map((p) => {
-        const liveProd = beforeProductMap.get(normalizeProductGid(p.productId));
-        if (!liveProd && canDetectDeletedFromLiveList) {
-          return buildSkippedProductDiff(p, targetSnapshot.snapshotId, revertedAt);
-        }
-        const storefrontImageUrl =
-          liveProd?.originalMediaList[0]?.url || p.originalMediaList[0]?.url || "";
-        const storefrontImageUrls = collectStorefrontImageUrls(p, liveProd);
-        const beforeVariantMap = buildProductVariantCleanMap(liveProd);
-        const afterVariantMap = buildProductVariantCleanMap(p);
-        return {
-          productId: p.productId,
-          productTitle: p.productTitle,
-          snapshotId: targetSnapshot.snapshotId,
-          revertedAt,
-          storefrontImageUrl,
-          storefrontImageUrls,
-          storefrontUnchanged: true,
-          beforeRevert: {
-            storefrontImageUrl,
-            cleanAdImageMetafield: liveProd?.cleanAdImageUrl || null,
-            gmcImageLink: liveProd?.cleanAdImageUrl || storefrontImageUrl,
-            metaImageLink: liveProd?.cleanAdImageUrl || storefrontImageUrl,
-            variantCount: p.variants.length,
-            cleanedVariantCount: Object.keys(beforeVariantMap).length,
-            variantCleanImageMap: beforeVariantMap,
-            variantLinksPreserved: true,
-          },
-          afterRevert: {
-            storefrontImageUrl,
-            cleanAdImageMetafield: p.cleanAdImageUrl || null,
-            gmcImageLink: p.cleanAdImageUrl || storefrontImageUrl,
-            metaImageLink: p.cleanAdImageUrl || storefrontImageUrl,
-            metafieldAction:
-              p.cleanAdImageUrl || Object.keys(afterVariantMap).length > 0
-                ? "RESTORED_TO_SNAPSHOT"
-                : "PURGED_TO_VIRGIN",
-            variantCount: p.variants.length,
-            cleanedVariantCount: Object.keys(afterVariantMap).length,
-            variantCleanImageMap: afterVariantMap,
-            variantLinksPreserved: true,
-          },
-        };
-      }),
-      beforeAfterComparisons: [],
-      message: "Rollback in progress...",
-    };
-    preRollbackResult.beforeAfterComparisons = preRollbackResult.productDataDiffs;
-
-    LAST_ROLLBACK_STORE.set(this.shop, preRollbackResult);
+  private async persistLastRollback(result: RollbackExecutionResult): Promise<void> {
+    LAST_ROLLBACK_STORE.set(this.shop, result);
     if (this.env.SNAPSHOT_BUCKET) {
       try {
         await this.env.SNAPSHOT_BUCKET.put(
           `state/${this.shop}/last_rollback.json`,
-          JSON.stringify(preRollbackResult, null, 2),
+          JSON.stringify(result, null, 2),
           { httpMetadata: { contentType: "application/json" } }
         );
       } catch {
         // Non-blocking persistence
       }
     }
+  }
 
+  private async saveRollbackSession(session: RollbackSessionState): Promise<void> {
+    ROLLBACK_SESSION_STORE.set(this.shop, session);
+    if (this.env.SNAPSHOT_BUCKET) {
+      await this.env.SNAPSHOT_BUCKET.put(
+        `state/${this.shop}/rollback_session.json`,
+        JSON.stringify(session),
+        { httpMetadata: { contentType: "application/json" } }
+      );
+    }
+  }
+
+  private async loadRollbackSession(): Promise<RollbackSessionState | null> {
+    if (this.env.SNAPSHOT_BUCKET) {
+      try {
+        const obj = await this.env.SNAPSHOT_BUCKET.get(`state/${this.shop}/rollback_session.json`);
+        if (obj) return (await obj.json()) as RollbackSessionState;
+      } catch {
+        // Fallback to memory cache
+      }
+    }
+    return ROLLBACK_SESSION_STORE.get(this.shop) || null;
+  }
+
+  private async clearRollbackSession(): Promise<void> {
+    ROLLBACK_SESSION_STORE.delete(this.shop);
+    if (this.env.SNAPSHOT_BUCKET && typeof this.env.SNAPSHOT_BUCKET.delete === "function") {
+      try {
+        await this.env.SNAPSHOT_BUCKET.delete(`state/${this.shop}/rollback_session.json`);
+      } catch {
+        // Non-blocking cleanup
+      }
+    }
+  }
+
+  /**
+   * 1-Click Rollback Execution (Time Machine) with Before vs. After Product Data Comparison (Shopify Review 4.5.3).
+   * Processes products in safe chunks (ROLLBACK_CHUNK_SIZE) to stay within Cloudflare Workers'
+   * subrequest limits, persisting session state in R2 across chunks when totalProducts > chunkSize.
+   */
+  async rollbackToSnapshot(
+    variantManager: ShopifyVariantManager,
+    snapshotId?: string,
+    options?: { offset?: number; sessionId?: string; chunkSize?: number }
+  ): Promise<RollbackExecutionResult> {
+    const offset = Math.max(0, Math.floor(options?.offset ?? 0));
+    const chunkSize = Math.max(1, Math.min(Math.floor(options?.chunkSize ?? ROLLBACK_CHUNK_SIZE), 20));
+
+    let targetSnapshot: StoreSnapshot;
+    let products: ProductSnapshot[];
+    let beforeProductMap: Map<string, ProductSnapshot>;
+    let canDetectDeletedFromLiveList: boolean;
+    let revertedAt: string;
+    let productDataDiffs: RollbackProductDataDiff[];
+    let restoredCount: number;
+    let sessionId: string;
+
+    if (offset === 0) {
+      targetSnapshot = await this.resolveTargetSnapshot(snapshotId);
+
+      // 1. Capture live product state right BEFORE executing rollback (for Before vs. After comparison)
+      let liveFetchSucceeded = true;
+      const liveProductsBefore = await variantManager.fetchProductsWithVariants().catch((err: unknown) => {
+        if (err instanceof ShopifyAuthError) throw err;
+        liveFetchSucceeded = false;
+        return [] as ProductSnapshot[];
+      });
+      beforeProductMap = new Map<string, ProductSnapshot>();
+      for (const lp of liveProductsBefore) {
+        beforeProductMap.set(normalizeProductGid(lp.productId), lp);
+      }
+      canDetectDeletedFromLiveList = liveFetchSucceeded && liveProductsBefore.length < 250;
+
+      products = [...Object.values(targetSnapshot.products)];
+      const snapshotGidSet = new Set<string>(products.map((p) => normalizeProductGid(p.productId)));
+
+      // Matrix B-2-2 Guard: Include any live products added after targetSnapshot was captured that
+      // currently carry safemedia metafields (parent or variant) so rolling back to Virgin Baseline
+      // or an earlier snapshot purges their post-snapshot clean metafields as well.
+      for (const lp of liveProductsBefore) {
+        const normGid = normalizeProductGid(lp.productId);
+        if (!snapshotGidSet.has(normGid)) {
+          const lpVarMap = buildProductVariantCleanMap(lp);
+          if (lp.cleanAdImageUrl || Object.keys(lpVarMap).length > 0) {
+            snapshotGidSet.add(normGid);
+            products.push({
+              ...lp,
+              cleanAdImageUrl: undefined,
+              dualFeedMetadata: undefined,
+              variants: (lp.variants || []).map((v) => ({
+                ...v,
+                cleanAdImageUrl: undefined,
+              })),
+            });
+          }
+        }
+      }
+
+      revertedAt = new Date().toISOString();
+      productDataDiffs = [];
+      restoredCount = 0;
+      sessionId = crypto.randomUUID();
+
+      // Pre-record in-progress rollback marker so any concurrent webhook arriving during rollback execution is suppressed
+      const preRollbackResult: RollbackExecutionResult = {
+        success: true,
+        restoredCount: 0,
+        restoredProducts: 0,
+        snapshotId: targetSnapshot.snapshotId,
+        snapshotTimestamp: targetSnapshot.createdAt,
+        revertedAt,
+        metafieldsRestored: false,
+        productDataDiffs: products.map((p) => {
+          const liveProd = beforeProductMap.get(normalizeProductGid(p.productId));
+          if (!liveProd && canDetectDeletedFromLiveList) {
+            return buildSkippedProductDiff(p, targetSnapshot.snapshotId, revertedAt);
+          }
+          const storefrontImageUrl =
+            liveProd?.originalMediaList[0]?.url || p.originalMediaList[0]?.url || "";
+          const storefrontImageUrls = collectStorefrontImageUrls(p, liveProd);
+          const beforeVariantMap = buildProductVariantCleanMap(liveProd);
+          const afterVariantMap = buildProductVariantCleanMap(p);
+          return {
+            productId: p.productId,
+            productTitle: p.productTitle,
+            snapshotId: targetSnapshot.snapshotId,
+            revertedAt,
+            storefrontImageUrl,
+            storefrontImageUrls,
+            storefrontUnchanged: true,
+            beforeRevert: {
+              storefrontImageUrl,
+              cleanAdImageMetafield: liveProd?.cleanAdImageUrl || null,
+              gmcImageLink: liveProd?.cleanAdImageUrl || storefrontImageUrl,
+              metaImageLink: liveProd?.cleanAdImageUrl || storefrontImageUrl,
+              variantCount: p.variants.length,
+              cleanedVariantCount: Object.keys(beforeVariantMap).length,
+              variantCleanImageMap: beforeVariantMap,
+              variantLinksPreserved: true,
+            },
+            afterRevert: {
+              storefrontImageUrl,
+              cleanAdImageMetafield: p.cleanAdImageUrl || null,
+              gmcImageLink: p.cleanAdImageUrl || storefrontImageUrl,
+              metaImageLink: p.cleanAdImageUrl || storefrontImageUrl,
+              metafieldAction:
+                p.cleanAdImageUrl || Object.keys(afterVariantMap).length > 0
+                  ? "RESTORED_TO_SNAPSHOT"
+                  : "PURGED_TO_VIRGIN",
+              variantCount: p.variants.length,
+              cleanedVariantCount: Object.keys(afterVariantMap).length,
+              variantCleanImageMap: afterVariantMap,
+              variantLinksPreserved: true,
+            },
+          };
+        }),
+        beforeAfterComparisons: [],
+        message: "Rollback in progress...",
+      };
+      preRollbackResult.beforeAfterComparisons = preRollbackResult.productDataDiffs;
+      await this.persistLastRollback(preRollbackResult);
+    } else {
+      const session = await this.loadRollbackSession();
+      const updatedMs = session?.updatedAt ? Date.parse(session.updatedAt) : NaN;
+      const isExpired = !Number.isFinite(updatedMs) || Date.now() - updatedMs > ROLLBACK_SESSION_TTL_MS;
+      if (
+        !session ||
+        session.shop !== this.shop ||
+        !options?.sessionId ||
+        session.sessionId !== options.sessionId ||
+        isExpired
+      ) {
+        throw new Error("Rollback session expired or invalid. Please restart rollback.");
+      }
+      targetSnapshot = await this.resolveTargetSnapshot(snapshotId || session.snapshotId);
+      products = session.products;
+      beforeProductMap = new Map<string, ProductSnapshot>(Object.entries(session.beforeProducts || {}));
+      canDetectDeletedFromLiveList = session.canDetectDeletedFromLiveList;
+      revertedAt = session.revertedAt;
+      productDataDiffs = [...(session.productDataDiffs || [])];
+      restoredCount = session.restoredCount || 0;
+      sessionId = session.sessionId;
+
+      if (offset < session.nextOffset) {
+        // Idempotent retry for an already-processed chunk offset: return current progress without duplicate mutation
+        const skippedIds = productDataDiffs.filter((d) => d.skipped).map((d) => d.productId);
+        return {
+          success: true,
+          completed: false,
+          nextOffset: session.nextOffset,
+          totalProducts: products.length,
+          processedProducts: session.nextOffset,
+          rollbackSessionId: sessionId,
+          restoredCount,
+          restoredProducts: restoredCount,
+          skippedCount: skippedIds.length,
+          ...(skippedIds.length > 0 ? { skippedProductIds: skippedIds } : {}),
+          snapshotId: targetSnapshot.snapshotId,
+          snapshotTimestamp: targetSnapshot.createdAt,
+          revertedAt,
+          metafieldsRestored: restoredCount > 0,
+          productDataDiffs,
+          beforeAfterComparisons: productDataDiffs,
+          message: `Restoring products (${session.nextOffset}/${products.length})...`,
+        };
+      }
+      if (offset > session.nextOffset) {
+        throw new Error("Rollback session expired or invalid. Please restart rollback.");
+      }
+    }
+
+    const slice = products.slice(offset, offset + chunkSize);
     const ROLLBACK_CONCURRENCY = 5;
     try {
-      for (let i = 0; i < products.length; i += ROLLBACK_CONCURRENCY) {
-        const chunk = products.slice(i, i + ROLLBACK_CONCURRENCY);
+      for (let i = 0; i < slice.length; i += ROLLBACK_CONCURRENCY) {
+        const chunk = slice.slice(i, i + ROLLBACK_CONCURRENCY);
         const chunkDiffs = await Promise.all(
           chunk.map((p) =>
             this.restoreSingleProduct(
               variantManager,
               p,
-              targetSnapshot!,
+              targetSnapshot,
               beforeProductMap.get(normalizeProductGid(p.productId)),
               canDetectDeletedFromLiveList,
               revertedAt
@@ -776,25 +890,61 @@ export class SnapshotEngine {
         beforeAfterComparisons: productDataDiffs,
         message: "Rollback paused due to a transient error. Please retry to resume remaining products.",
       };
-      LAST_ROLLBACK_STORE.set(this.shop, failResult);
-      if (this.env.SNAPSHOT_BUCKET) {
-        try {
-          await this.env.SNAPSHOT_BUCKET.put(
-            `state/${this.shop}/last_rollback.json`,
-            JSON.stringify(failResult, null, 2),
-            { httpMetadata: { contentType: "application/json" } }
-          );
-        } catch {
-          // Non-blocking failure state persistence
-        }
-      }
+      await this.persistLastRollback(failResult);
       throw rollbackErr;
     }
 
+    const nextOffset = offset + slice.length;
     const skippedProductIds = productDataDiffs
       .filter((d) => d.skipped)
       .map((d) => d.productId);
     const skippedCount = skippedProductIds.length;
+
+    if (nextOffset < products.length) {
+      const sessionState: RollbackSessionState = {
+        sessionId,
+        shop: this.shop,
+        snapshotId: targetSnapshot.snapshotId,
+        snapshotTimestamp: targetSnapshot.createdAt,
+        revertedAt,
+        canDetectDeletedFromLiveList,
+        products,
+        beforeProducts: Object.fromEntries(beforeProductMap.entries()),
+        productDataDiffs,
+        restoredCount,
+        nextOffset,
+        updatedAt: new Date().toISOString(),
+      };
+      await this.saveRollbackSession(sessionState);
+
+      // Keep preRollbackResult (with all products) intact in last_rollback.json so webhook bounce suppression
+      // remains active for not-yet-processed products across remaining chunks.
+      const partialResult: RollbackExecutionResult = {
+        success: true,
+        completed: false,
+        nextOffset,
+        totalProducts: products.length,
+        processedProducts: nextOffset,
+        rollbackSessionId: sessionId,
+        restoredCount,
+        restoredProducts: restoredCount,
+        skippedCount,
+        ...(skippedCount > 0 ? { skippedProductIds } : {}),
+        snapshotId: targetSnapshot.snapshotId,
+        snapshotTimestamp: targetSnapshot.createdAt,
+        revertedAt,
+        metafieldsRestored: restoredCount > 0,
+        productDataDiffs,
+        beforeAfterComparisons: productDataDiffs,
+        message: `Restoring products (${nextOffset}/${products.length})...`,
+      };
+      return partialResult;
+    }
+
+    if (offset > 0) {
+      await this.clearRollbackSession();
+    }
+
     const resultMessage =
       skippedCount > 0
         ? restoredCount === 0
@@ -804,6 +954,11 @@ export class SnapshotEngine {
 
     const result: RollbackExecutionResult = {
       success: true,
+      completed: true,
+      nextOffset: null,
+      totalProducts: products.length,
+      processedProducts: products.length,
+      ...(offset > 0 ? { rollbackSessionId: sessionId } : {}),
       restoredCount,
       restoredProducts: restoredCount,
       skippedCount,
@@ -817,19 +972,7 @@ export class SnapshotEngine {
       message: resultMessage,
     };
 
-    LAST_ROLLBACK_STORE.set(this.shop, result);
-    if (this.env.SNAPSHOT_BUCKET) {
-      try {
-        await this.env.SNAPSHOT_BUCKET.put(
-          `state/${this.shop}/last_rollback.json`,
-          JSON.stringify(result, null, 2),
-          { httpMetadata: { contentType: "application/json" } }
-        );
-      } catch {
-        // Non-blocking persistence
-      }
-    }
-
+    await this.persistLastRollback(result);
     return result;
   }
 
