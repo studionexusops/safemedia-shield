@@ -242,6 +242,26 @@ export interface RollbackExecutionResult {
   productDataDiffs: RollbackProductDataDiff[];
   beforeAfterComparisons: RollbackProductDataDiff[];
   message: string;
+  completed?: boolean;
+  nextOffset?: number | null;
+  totalProducts?: number;
+  processedProducts?: number;
+  rollbackSessionId?: string;
+}
+
+export interface RollbackSessionState {
+  sessionId: string;
+  shop: string;
+  snapshotId: string;
+  snapshotTimestamp: string;
+  revertedAt: string;
+  canDetectDeletedFromLiveList: boolean;
+  products: ProductSnapshot[];
+  beforeProducts: Record<string, ProductSnapshot>;
+  productDataDiffs: RollbackProductDataDiff[];
+  restoredCount: number;
+  nextOffset: number;
+  updatedAt: string;
 }
 
 export interface SnapshotSummary {

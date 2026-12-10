@@ -245,7 +245,12 @@ print('RESULT_JSON:' + JSON.stringify({{ enHtml, jaHtml }}));
         self.assertIn("import { ShopifyVariantManager, ShopifyAuthError } from \"./shopify\";", self.snapshot_ts)
         self.assertIn("if (err instanceof ShopifyAuthError) throw err;", self.snapshot_ts)
         self.assertIn("Detected invalid Shopify auth during rollback", self.index_ts)
-        self.assertIn("if (checkAuthAndHandleRedirect(res.status, data)) {\n          closeRollbackModal();\n          return;\n        }", self.ui_ts)
+        self.assertIsNotNone(
+            re.search(
+                r"if \(checkAuthAndHandleRedirect\(res\.status, data\)\)\s*\{\s*closeRollbackModal\(\);\s*return;\s*\}",
+                self.ui_ts,
+            )
+        )
 
         # Phase 5 Finding 2: fetched.status === "unknown" must throw transient error rather than mutating or skipping as deleted
         self.assertEqual(

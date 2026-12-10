@@ -2792,26 +2792,54 @@ export function renderDashboardHtml(shop: string, apiKey: string = "", feedToken
       btn.innerText = currentLang === 'ja' ? '復元中（約10秒）...' : 'Restoring (~10s)...';
 
       try {
-        const res = await apiFetch('/api/rollback', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ shop, snapshotId: selectedSnapshotId })
-        });
+        let offset = 0;
+        let rollbackSessionId = undefined;
+        let data = null;
+        const MAX_ROLLBACK_CHUNKS = 500;
 
-        const data = await res.json().catch(function() { return null; });
-        if (checkAuthAndHandleRedirect(res.status, data)) {
-          closeRollbackModal();
-          return;
-        }
+        for (let chunkIdx = 0; chunkIdx < MAX_ROLLBACK_CHUNKS; chunkIdx++) {
+          const payload = { shop, snapshotId: selectedSnapshotId, offset };
+          if (rollbackSessionId) {
+            payload.rollbackSessionId = rollbackSessionId;
+          }
+          const res = await apiFetch('/api/rollback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
 
-        if (res.status === 402) {
-          closeRollbackModal();
-          openBatchTrialModal('rollback');
-          return;
+          data = await res.json().catch(function() { return null; });
+          if (checkAuthAndHandleRedirect(res.status, data)) {
+            closeRollbackModal();
+            return;
+          }
+
+          if (res.status === 402) {
+            closeRollbackModal();
+            openBatchTrialModal('rollback');
+            return;
+          }
+
+          if (!res.ok || !data || !data.success) {
+            break;
+          }
+
+          if (data.completed === false && typeof data.nextOffset === 'number') {
+            offset = data.nextOffset;
+            rollbackSessionId = data.rollbackSessionId;
+            const processed = Number(data.processedProducts || offset);
+            const total = Number(data.totalProducts || processed);
+            btn.innerText = currentLang === 'ja'
+              ? '復元中 (' + processed + '/' + total + ')...'
+              : 'Restoring (' + processed + '/' + total + ')...';
+            continue;
+          }
+
+          break;
         }
 
         closeRollbackModal();
-        if (data && data.success) {
+        if (data && data.success && data.completed !== false) {
           const skippedCount = Number(data.skippedCount || 0);
           const restoredCount = Number(data.restoredCount || 0);
           const allSkipped = skippedCount > 0 && restoredCount === 0;
