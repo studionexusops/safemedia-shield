@@ -669,23 +669,36 @@ export function renderDashboardHtml(shop: string, apiKey: string = "", feedToken
     const appHost = urlParams ? (urlParams.get('host') || '') : '';
 
     async function apiFetch(url, options) {
-      const opts = Object.assign({}, options || {});
-      const headers = Object.assign({}, opts.headers || {});
-      if (window.shopify && typeof window.shopify.idToken === 'function') {
-        try {
-          const sessionToken = await window.shopify.idToken();
-          if (sessionToken) {
-            headers['Authorization'] = 'Bearer ' + sessionToken;
+      const doFetch = async function() {
+        const opts = Object.assign({}, options || {});
+        const headers = Object.assign({}, opts.headers || {});
+        if (window.shopify && typeof window.shopify.idToken === 'function') {
+          try {
+            const sessionToken = await window.shopify.idToken();
+            if (sessionToken) {
+              headers['Authorization'] = 'Bearer ' + sessionToken;
+            }
+          } catch (e) {
+            console.warn('[AppBridge] Failed to retrieve session token');
           }
-        } catch (e) {
-          console.warn('[AppBridge] Failed to retrieve session token');
+        }
+        return fetch(url, Object.assign({}, opts, { headers }));
+      };
+
+      let res = await doFetch();
+      if (res.status === 401 && window.shopify && typeof window.shopify.idToken === 'function') {
+        const errData = await res.clone().json().catch(function() { return null; });
+        if (errData && errData.code === 'SESSION_TOKEN_EXPIRED') {
+          await new Promise(function(r) { setTimeout(r, 250); });
+          res = await doFetch();
         }
       }
-      return fetch(url, Object.assign({}, opts, { headers }));
+      return res;
     }
 
     function checkAuthAndHandleRedirect(status, data) {
       if (!data) return false;
+      if (data.code === 'SESSION_TOKEN_EXPIRED') return false;
       if (
         status === 401 ||
         data.code === 'REAUTH_REQUIRED' ||

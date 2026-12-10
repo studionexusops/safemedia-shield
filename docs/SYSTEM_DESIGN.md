@@ -1263,7 +1263,9 @@ flowchart TD
 | **`AI_WARMING_UP`** | **503** | `AI processing engine is warming up. Please wait a few moments and try again.` | RunPodのコールドスタート中、`IN_QUEUE` または `IN_PROGRESS` のままタイムアウト。 | 🔄 **[Retry Now]** ボタン提示（黄バナー） |
 | **`AI_SERVICE_BUSY`** | **503** | `AI processing service is temporarily busy. Please retry shortly.` | RunPod APIのHTTP 500/502/503、CUDA一時エラー。 | 🔄 **[Retry Now]** ボタン提示 |
 | **`SHOPIFY_RATE_LIMITED`** | **429** | `Shopify API is temporarily busy due to rate limits. Retrying shortly.` | Shopify GraphQL APIの `THROTTLED`、HTTP 429。 | 自動再試行スピナー表示 |
-| **`REAUTH_REQUIRED`** | **401** | `Shopify store authentication expired. Automatically reconnecting...` | `ShopifyAuthError`、401、アンインストール後再認可。 | トップフレームでShopify OAuth認可画面へ自動転送（既存） |
+| **`REAUTH_REQUIRED`** | **401** | `Shopify store authentication expired. Automatically reconnecting...` | `ShopifyAuthError`、有効なSession Token下でR2の`auth.json`不在、アンインストール後再認可。 | トップフレームでShopify OAuth認可画面へ自動転送（既存） |
+| **`SESSION_TOKEN_EXPIRED`** | **401** | `Session token expired or invalid. Refreshing session...` | Shopify App Bridgeの60秒Session Token（JWT）期限切れ・検証失敗。**`clearInvalidShopAuth`は絶対に実行しない**（未認証DoS・課金リセット防止）。 | `apiFetch()`が`window.shopify.idToken()`で最新トークンを再取得して1回自動リトライ |
+| **`ROLLBACK_SESSION_EXPIRED`** | **409** | `Your rollback session expired. Please start the rollback again.` | チャンク分割ロールバックの途中セッション（TTL 15分）期限切れ、または`sessionId`不一致。 | ロールバックの再実行を案内 |
 | **`INVALID_IMAGE_URL`** | **400** | `The selected product image URL is invalid or inaccessible.` | SSRFフィルタ抵触、プライベートIP、非画像Content-Type。 | 📦 **[Shopifyで画像確認]** リンク提示 |
 | **`NO_PRODUCT_IMAGE`** | **400** | `No image found for this product. Please add an image in Shopify.` | 商品に画像が登録されていない。 | 📦 **[Shopifyで画像追加]** リンク提示 |
 | **`TRIAL_QUOTA_EXCEEDED`** | **402** | `Canary preview limit reached (5/5). Start 14-day free trial to unlock.` | カナリア5件上限到達、または50枚トライアル上限到達。 | 🚀 **[Start Free Trial]** ボタン提示 |

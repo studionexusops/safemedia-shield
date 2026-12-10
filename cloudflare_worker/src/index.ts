@@ -1595,7 +1595,8 @@ async function verifySessionToken(
 
     const payload = JSON.parse(atob(payloadB64.replace(/-/g, "+").replace(/_/g, "/")));
     const now = Math.floor(Date.now() / 1000);
-    if (typeof payload.exp !== "number" || payload.exp < now) return false;
+    const SESSION_TOKEN_CLOCK_SKEW_SEC = 5;
+    if (typeof payload.exp !== "number" || payload.exp + SESSION_TOKEN_CLOCK_SKEW_SEC < now) return false;
     if (typeof payload.nbf === "number" && payload.nbf > now + 60) return false;
 
     if (expectedApiKey && payload.aud !== expectedApiKey) return false;
@@ -1667,16 +1668,34 @@ async function refreshShopifyToken(
   return null;
 }
 
+type TenantTokenResolution = {
+  token: string | null;
+  reason: "ok" | "session_token_invalid" | "store_token_missing" | "r2_read_error" | "invalid_token" | "missing_token";
+};
+
+function isShopifyAuthFailure(err: unknown): boolean {
+  if (err instanceof ShopifyAuthError) return true;
+  if (!(err instanceof Error)) return false;
+  const msg = err.message;
+  return (
+    msg.includes("401 Unauthorized") ||
+    msg.includes("Invalid API key") ||
+    msg.includes("access token") ||
+    msg.includes("unrecognized login") ||
+    msg.includes("app has been uninstalled")
+  );
+}
+
 /**
- * Resolves the authorized access token for the given shop.
- * Checks provided token, primary store token, or stored OAuth credentials in R2.
- * Returns the valid token string if authorized, or null if unauthorized.
+ * Resolves the authorized access token for the given shop with an explicit failure reason.
+ * Distinguishes expired/invalid App Bridge Session Tokens from missing store OAuth credentials in R2
+ * so expired 60s JWTs or unauthenticated Bearer headers never trigger destructive auth/billing resets.
  */
-async function resolveTenantToken(
+async function resolveTenantTokenWithStatus(
   env: Env,
   requestedShop: string,
   providedToken: string | null
-): Promise<string | null> {
+): Promise<TenantTokenResolution> {
   const configuredPrimaryShop = env.SHOPIFY_SHOP || "safemedia-test-20261011.myshopify.com";
 
   if (providedToken && providedToken.trim()) {
@@ -1687,7 +1706,7 @@ async function resolveTenantToken(
     if (isSessionToken) {
       const secret = env.SHOPIFY_API_SECRET || env.SHOPIFY_WEBHOOK_SECRET || "";
       const valid = await verifySessionToken(providedToken.trim(), secret, requestedShop, env.SHOPIFY_API_KEY);
-      if (!valid) return null;
+      if (!valid) return { token: null, reason: "session_token_invalid" };
 
       // Session token authenticated: resolve store access token for GraphQL calls
       // 1. Look up OAuth credentials stored in R2 first (ensures Partner App public billing API permissions)
@@ -1703,32 +1722,43 @@ async function resolveTenantToken(
                 authData.refreshToken,
                 authData.installedAt
               );
-              if (refreshed) return refreshed;
+              if (refreshed) return { token: refreshed, reason: "ok" };
             }
-            if (authData?.accessToken) return authData.accessToken;
+            if (authData?.accessToken) return { token: authData.accessToken, reason: "ok" };
           }
-        } catch {}
+        } catch {
+          return { token: null, reason: "r2_read_error" };
+        }
       }
       // 2. Fall back to configured access token if no OAuth token stored
       if (requestedShop === configuredPrimaryShop && env.SHOPIFY_ACCESS_TOKEN) {
-        return env.SHOPIFY_ACCESS_TOKEN;
+        return { token: env.SHOPIFY_ACCESS_TOKEN, reason: "ok" };
       }
-      return null;
+      return { token: null, reason: "store_token_missing" };
     }
 
     const isValid = await verifyTenantToken(env, requestedShop, providedToken);
-    return isValid ? providedToken.trim() : null;
+    return isValid ? { token: providedToken.trim(), reason: "ok" } : { token: null, reason: "invalid_token" };
   }
 
   // If no providedToken was supplied, strictly reject access unless running in dev/test for primary shop.
   // DO NOT look up stored credentials in R2 for unauthenticated requests (prevents BOLA bypass).
   if (requestedShop === configuredPrimaryShop && env.SHOPIFY_ACCESS_TOKEN) {
     if (env.ENVIRONMENT !== "production") {
-      return env.SHOPIFY_ACCESS_TOKEN;
+      return { token: env.SHOPIFY_ACCESS_TOKEN, reason: "ok" };
     }
   }
 
-  return null;
+  return { token: null, reason: "missing_token" };
+}
+
+async function resolveTenantToken(
+  env: Env,
+  requestedShop: string,
+  providedToken: string | null
+): Promise<string | null> {
+  const res = await resolveTenantTokenWithStatus(env, requestedShop, providedToken);
+  return res.token;
 }
 
 /**
@@ -3225,7 +3255,8 @@ function renderOAuthEscapeHtml(authUrl: string): string {
     const adminSecretHeader = request.headers.get("X-Admin-Secret");
     const providedToken = request.headers.get("X-Shopify-Access-Token") || bearerToken;
 
-    let activeToken = (await resolveTenantToken(env, requestedShop, providedToken)) || "";
+    const tokenResolution = await resolveTenantTokenWithStatus(env, requestedShop, providedToken);
+    let activeToken = tokenResolution.token || "";
 
     // Admin secret bypass for master operations
     const isAdminAuthorized = Boolean(
@@ -3242,9 +3273,10 @@ function renderOAuthEscapeHtml(authUrl: string): string {
       if (!isDevOrTest || requestedShop !== configuredPrimaryShop) {
         if (!activeToken) {
           const reauthUrl = `/api/auth?shop=${encodeURIComponent(requestedShop)}`;
-          // Self-Healing: If App Bridge provided a valid session token, but store access token in R2 is missing/invalid,
-          // the app was reinstalled or token was revoked. Trigger automated re-authorization instead of dead error.
-          if (bearerToken) {
+          // Self-Healing: ONLY when App Bridge provided a cryptographically verified Session Token,
+          // yet the store's offline access token in R2 is missing (reinstall/revoked), trigger re-auth.
+          // NEVER clear auth/billing on expired/invalid JWTs (prevents 60s expiry breakage & unauth DoS).
+          if (tokenResolution.reason === "store_token_missing") {
             await clearInvalidShopAuth(env, requestedShop);
             return Response.json(
               {
@@ -3253,6 +3285,26 @@ function renderOAuthEscapeHtml(authUrl: string): string {
                 reauthUrl,
               },
               { status: 401, headers: corsHeaders }
+            );
+          }
+
+          if (tokenResolution.reason === "session_token_invalid") {
+            return Response.json(
+              {
+                error: "Session token expired or invalid. Refreshing session...",
+                code: "SESSION_TOKEN_EXPIRED",
+              },
+              { status: 401, headers: corsHeaders }
+            );
+          }
+
+          if (tokenResolution.reason === "r2_read_error") {
+            return Response.json(
+              {
+                error: "A temporary processing error occurred. Your storefront and product data remain completely safe.",
+                code: "TEMPORARY_ERROR",
+              },
+              { status: 503, headers: corsHeaders }
             );
           }
 
@@ -3314,15 +3366,7 @@ function renderOAuthEscapeHtml(authUrl: string): string {
       try {
         products = await variantManager.fetchProductsWithVariants();
       } catch (err: unknown) {
-        if (
-          err instanceof ShopifyAuthError ||
-          (err instanceof Error &&
-            (err.message.includes("401") ||
-              err.message.includes("Invalid API key") ||
-              err.message.includes("access token") ||
-              err.message.includes("unrecognized login") ||
-              err.message.includes("app has been uninstalled")))
-        ) {
+        if (isShopifyAuthFailure(err)) {
           console.warn(`[Self-Healing] Detected invalid Shopify auth in /api/status for ${requestedShop}:`, err);
           await clearInvalidShopAuth(env, requestedShop);
           return Response.json(
@@ -3636,15 +3680,7 @@ function renderOAuthEscapeHtml(authUrl: string): string {
           { headers: corsHeaders }
         );
       } catch (err: unknown) {
-        if (
-          err instanceof ShopifyAuthError ||
-          (err instanceof Error &&
-            (err.message.includes("401") ||
-              err.message.includes("Invalid API key") ||
-              err.message.includes("access token") ||
-              err.message.includes("unrecognized login") ||
-              err.message.includes("app has been uninstalled")))
-        ) {
+        if (isShopifyAuthFailure(err)) {
           console.warn(`[Self-Healing] Detected invalid Shopify auth during billing subscribe for ${requestedShop}:`, err);
           await clearInvalidShopAuth(env, requestedShop);
           return Response.json(
@@ -3861,15 +3897,7 @@ function renderOAuthEscapeHtml(authUrl: string): string {
           { headers: corsHeaders }
         );
       } catch (err: unknown) {
-        if (
-          err instanceof ShopifyAuthError ||
-          (err instanceof Error &&
-            (err.message.includes("401") ||
-              err.message.includes("Invalid API key") ||
-              err.message.includes("access token") ||
-              err.message.includes("unrecognized login") ||
-              err.message.includes("app has been uninstalled")))
-        ) {
+        if (isShopifyAuthFailure(err)) {
           console.warn(`[Self-Healing] Detected invalid Shopify auth during billing subscribe for ${requestedShop}:`, err);
           await clearInvalidShopAuth(env, requestedShop);
           return Response.json(
@@ -3901,15 +3929,7 @@ function renderOAuthEscapeHtml(authUrl: string): string {
           { headers: corsHeaders }
         );
       } catch (err: unknown) {
-        if (
-          err instanceof ShopifyAuthError ||
-          (err instanceof Error &&
-            (err.message.includes("401") ||
-              err.message.includes("Invalid API key") ||
-              err.message.includes("access token") ||
-              err.message.includes("unrecognized login") ||
-              err.message.includes("app has been uninstalled")))
-        ) {
+        if (isShopifyAuthFailure(err)) {
           console.warn(`[Self-Healing] Detected invalid Shopify auth during billing subscribe for ${requestedShop}:`, err);
           await clearInvalidShopAuth(env, requestedShop);
           return Response.json(
@@ -5024,15 +5044,7 @@ function renderOAuthEscapeHtml(authUrl: string): string {
           return Response.json(outcome.body, { status: outcome.status, headers: corsHeaders });
         }
       } catch (err: unknown) {
-        if (
-          err instanceof ShopifyAuthError ||
-          (err instanceof Error &&
-            (err.message.includes("401") ||
-              err.message.includes("Invalid API key") ||
-              err.message.includes("access token") ||
-              err.message.includes("unrecognized login") ||
-              err.message.includes("app has been uninstalled")))
-        ) {
+        if (isShopifyAuthFailure(err)) {
           console.warn(`[Self-Healing] Detected invalid Shopify auth during billing subscribe for ${requestedShop}:`, err);
           await clearInvalidShopAuth(env, requestedShop);
           return Response.json(
@@ -5547,15 +5559,7 @@ function renderOAuthEscapeHtml(authUrl: string): string {
           throw innerErr;
         }
       } catch (err: unknown) {
-        if (
-          err instanceof ShopifyAuthError ||
-          (err instanceof Error &&
-            (err.message.includes("401") ||
-              err.message.includes("Invalid API key") ||
-              err.message.includes("access token") ||
-              err.message.includes("unrecognized login") ||
-              err.message.includes("app has been uninstalled")))
-        ) {
+        if (isShopifyAuthFailure(err)) {
           console.warn(`[Self-Healing] Detected invalid Shopify auth during billing subscribe for ${requestedShop}:`, err);
           await clearInvalidShopAuth(env, requestedShop);
           return Response.json(
@@ -5591,15 +5595,7 @@ function renderOAuthEscapeHtml(authUrl: string): string {
           { headers: corsHeaders }
         );
       } catch (err: unknown) {
-        if (
-          err instanceof ShopifyAuthError ||
-          (err instanceof Error &&
-            (err.message.includes("401") ||
-              err.message.includes("Invalid API key") ||
-              err.message.includes("access token") ||
-              err.message.includes("unrecognized login") ||
-              err.message.includes("app has been uninstalled")))
-        ) {
+        if (isShopifyAuthFailure(err)) {
           console.warn(`[Self-Healing] Detected invalid Shopify auth during billing subscribe for ${requestedShop}:`, err);
           await clearInvalidShopAuth(env, requestedShop);
           return Response.json(
@@ -5941,15 +5937,7 @@ function renderOAuthEscapeHtml(authUrl: string): string {
           throw procErr;
         }
       } catch (err: unknown) {
-        if (
-          err instanceof ShopifyAuthError ||
-          (err instanceof Error &&
-            (err.message.includes("401") ||
-              err.message.includes("Invalid API key") ||
-              err.message.includes("access token") ||
-              err.message.includes("unrecognized login") ||
-              err.message.includes("app has been uninstalled")))
-        ) {
+        if (isShopifyAuthFailure(err)) {
           console.warn(`[Self-Healing] Detected invalid Shopify auth during billing subscribe for ${requestedShop}:`, err);
           await clearInvalidShopAuth(env, requestedShop);
           return Response.json(
@@ -6204,15 +6192,7 @@ function renderOAuthEscapeHtml(authUrl: string): string {
         }
         return Response.json(result, { headers: corsHeaders });
       } catch (err: unknown) {
-        if (
-          err instanceof ShopifyAuthError ||
-          (err instanceof Error &&
-            (err.message.includes("401") ||
-              err.message.includes("Invalid API key") ||
-              err.message.includes("access token") ||
-              err.message.includes("unrecognized login") ||
-              err.message.includes("app has been uninstalled")))
-        ) {
+        if (isShopifyAuthFailure(err)) {
           console.warn(`[Self-Healing] Detected invalid Shopify auth during rollback for ${requestedShop}:`, err);
           await clearInvalidShopAuth(env, requestedShop);
           return Response.json(
