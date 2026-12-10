@@ -2892,6 +2892,7 @@ export function renderDashboardHtml(shop: string, apiKey: string = "", feedToken
         }
         await refreshStatus();
       } catch (e) {
+        closeRollbackModal();
         const step3Msg = document.getElementById('step3-action-msg');
         if (step3Msg) {
           step3Msg.className = 'mb-3 text-xs rounded-lg p-3 border bg-red-50 border-red-300 text-red-900 flex items-center justify-between gap-2';

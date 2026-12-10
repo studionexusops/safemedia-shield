@@ -1412,6 +1412,17 @@ export function sanitizeUserError(err: unknown): SanitizedErrorResult {
     };
   }
 
+  // 7.5. Rollback Session Expired / Invalid
+  if (lower.includes("rollback session expired")) {
+    return {
+      status: 409,
+      body: {
+        error: "Your rollback session expired. Please start the rollback again.",
+        code: "ROLLBACK_SESSION_EXPIRED",
+      },
+    };
+  }
+
   // 8. Default Safe Fallback (Guarantees zero raw leak, reassures merchant data is safe)
   return {
     status: 500,

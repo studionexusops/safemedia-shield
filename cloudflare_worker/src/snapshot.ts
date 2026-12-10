@@ -16,7 +16,8 @@ import {
 import { ShopifyVariantManager, ShopifyAuthError } from "./shopify";
 
 // Safe per-invocation product count to stay well below Cloudflare Workers' 50-subrequest limit
-export const ROLLBACK_CHUNK_SIZE = 8;
+export const ROLLBACK_CHUNK_SIZE = 6;
+const ROLLBACK_SESSION_TTL_MS = 15 * 60 * 1000;
 
 // In-memory fallback cache for development/mocking when R2 is unconfigured
 const MEMORY_SNAPSHOT_STORE: Map<string, StoreSnapshot> = new Map();
@@ -803,7 +804,15 @@ export class SnapshotEngine {
       await this.persistLastRollback(preRollbackResult);
     } else {
       const session = await this.loadRollbackSession();
-      if (!session || session.shop !== this.shop || (options?.sessionId && session.sessionId !== options.sessionId)) {
+      const updatedMs = session?.updatedAt ? Date.parse(session.updatedAt) : NaN;
+      const isExpired = !Number.isFinite(updatedMs) || Date.now() - updatedMs > ROLLBACK_SESSION_TTL_MS;
+      if (
+        !session ||
+        session.shop !== this.shop ||
+        !options?.sessionId ||
+        session.sessionId !== options.sessionId ||
+        isExpired
+      ) {
         throw new Error("Rollback session expired or invalid. Please restart rollback.");
       }
       targetSnapshot = await this.resolveTargetSnapshot(snapshotId || session.snapshotId);
@@ -814,6 +823,33 @@ export class SnapshotEngine {
       productDataDiffs = [...(session.productDataDiffs || [])];
       restoredCount = session.restoredCount || 0;
       sessionId = session.sessionId;
+
+      if (offset < session.nextOffset) {
+        // Idempotent retry for an already-processed chunk offset: return current progress without duplicate mutation
+        const skippedIds = productDataDiffs.filter((d) => d.skipped).map((d) => d.productId);
+        return {
+          success: true,
+          completed: false,
+          nextOffset: session.nextOffset,
+          totalProducts: products.length,
+          processedProducts: session.nextOffset,
+          rollbackSessionId: sessionId,
+          restoredCount,
+          restoredProducts: restoredCount,
+          skippedCount: skippedIds.length,
+          ...(skippedIds.length > 0 ? { skippedProductIds: skippedIds } : {}),
+          snapshotId: targetSnapshot.snapshotId,
+          snapshotTimestamp: targetSnapshot.createdAt,
+          revertedAt,
+          metafieldsRestored: restoredCount > 0,
+          productDataDiffs,
+          beforeAfterComparisons: productDataDiffs,
+          message: `Restoring products (${session.nextOffset}/${products.length})...`,
+        };
+      }
+      if (offset > session.nextOffset) {
+        throw new Error("Rollback session expired or invalid. Please restart rollback.");
+      }
     }
 
     const slice = products.slice(offset, offset + chunkSize);
@@ -881,6 +917,8 @@ export class SnapshotEngine {
       };
       await this.saveRollbackSession(sessionState);
 
+      // Keep preRollbackResult (with all products) intact in last_rollback.json so webhook bounce suppression
+      // remains active for not-yet-processed products across remaining chunks.
       const partialResult: RollbackExecutionResult = {
         success: true,
         completed: false,
@@ -900,7 +938,6 @@ export class SnapshotEngine {
         beforeAfterComparisons: productDataDiffs,
         message: `Restoring products (${nextOffset}/${products.length})...`,
       };
-      await this.persistLastRollback(partialResult);
       return partialResult;
     }
 

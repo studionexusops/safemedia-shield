@@ -35,13 +35,15 @@ class TestRollbackChunking(unittest.TestCase):
         self.assertIn("nextOffset?: number | null;", self.types_ts)
         self.assertIn("rollbackSessionId?: string;", self.types_ts)
 
-        self.assertIn("export const ROLLBACK_CHUNK_SIZE = 8;", self.snapshot_ts)
+        self.assertIn("export const ROLLBACK_CHUNK_SIZE = 6;", self.snapshot_ts)
         self.assertIn("state/${this.shop}/rollback_session.json", self.snapshot_ts)
         self.assertIn("if (offset === 0) {", self.index_ts)
         self.assertIn("if (result.completed !== false) {", self.index_ts)
+        self.assertIn("ROLLBACK_SESSION_EXPIRED", self.index_ts)
 
         self.assertIn("data.completed === false && typeof data.nextOffset === 'number'", self.ui_ts)
         self.assertIn("payload.rollbackSessionId = rollbackSessionId;", self.ui_ts)
+        self.assertIn("} catch (e) {\n        closeRollbackModal();", self.ui_ts)
 
     def test_runtime_31_products_chunked_rollback_under_50_subrequest_limit(self) -> None:
         node_bin = shutil.which("node")
@@ -156,6 +158,8 @@ async function main() {{
   let offset = 0;
   let sessionId = undefined;
   let finalResult = null;
+  let midChunkLastRollbackDiffCount = 0;
+  let idempotentRetryRestoredCount = -1;
   while (true) {{
     perInvocationFetchCount = 0;
     const res = await engine.rollbackToSnapshot(vm, snapshotId, {{ offset, sessionId }});
@@ -164,16 +168,29 @@ async function main() {{
       finalResult = res;
       break;
     }}
+    if (offset === 0) {{
+      const midRaw = r2.store.get(`state/${{SHOP}}/last_rollback.json`);
+      midChunkLastRollbackDiffCount = midRaw ? JSON.parse(midRaw).productDataDiffs.length : 0;
+      // Idempotent retry of already-processed offset=0? No, offset=6 is next; test retry with offset=1 (< nextOffset)
+      const retryRes = await engine.rollbackToSnapshot(vm, snapshotId, {{ offset: 1, sessionId: res.rollbackSessionId }});
+      idempotentRetryRestoredCount = retryRes.restoredCount;
+    }}
     offset = res.nextOffset;
     sessionId = res.rollbackSessionId;
   }}
 
-  // Verify invalid session rejection
+  // Verify invalid/missing session rejection and out-of-order offset rejection
   let rejectedInvalidSession = false;
   try {{
-    await engine.rollbackToSnapshot(vm, snapshotId, {{ offset: 8, sessionId: "wrong-session" }});
+    await engine.rollbackToSnapshot(vm, snapshotId, {{ offset: 6, sessionId: "wrong-session" }});
   }} catch (e) {{
     rejectedInvalidSession = String(e).includes("Rollback session expired or invalid");
+  }}
+  let rejectedMissingSession = false;
+  try {{
+    await engine.rollbackToSnapshot(vm, snapshotId, {{ offset: 6 }});
+  }} catch (e) {{
+    rejectedMissingSession = String(e).includes("Rollback session expired or invalid");
   }}
 
   console.log(JSON.stringify({{
@@ -182,8 +199,11 @@ async function main() {{
     diffsCount: finalResult.productDataDiffs.length,
     invocationCounts,
     maxSubrequestsPerInvocation: Math.max(...invocationCounts),
+    midChunkLastRollbackDiffCount,
+    idempotentRetryRestoredCount,
     sessionClearedInR2: !r2.store.has(`state/${{SHOP}}/rollback_session.json`),
     rejectedInvalidSession,
+    rejectedMissingSession,
   }}));
 }}
 
@@ -213,10 +233,13 @@ main();
             self.assertTrue(data["completed"])
             self.assertEqual(data["restoredCount"], 31)
             self.assertEqual(data["diffsCount"], 31)
-            self.assertLessEqual(data["maxSubrequestsPerInvocation"], 25)
+            self.assertEqual(data["midChunkLastRollbackDiffCount"], 31)
+            self.assertEqual(data["idempotentRetryRestoredCount"], 6)
+            self.assertLessEqual(data["maxSubrequestsPerInvocation"], 20)
             self.assertGreater(len(data["invocationCounts"]), 1)
             self.assertTrue(data["sessionClearedInR2"])
             self.assertTrue(data["rejectedInvalidSession"])
+            self.assertTrue(data["rejectedMissingSession"])
 
 
 if __name__ == "__main__":
