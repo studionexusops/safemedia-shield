@@ -49,11 +49,11 @@ We built a new Shopify app specifically for agencies to eliminate this headache:
 👉 AdFeed Clean: Google Shopping
 
 How it helps your team:
-1. Zero manual editing: Merchants upload promotional images as normal. Our background AI erases badges/text in ~5s.
-2. Dual-Feed Routing: High-converting badges stay on the storefront; clean images are automatically saved to Shopify Metafields for Google Shopping.
+1. Zero manual editing: Merchants upload promotional images as normal. Our background AI erases badges/text/watermarks across all variants in ~5s.
+2. Ready-to-paste GMC Supplemental XML Feed: Paste one auto-updating XML URL into Google Merchant Center's Supplemental Sources—clean images go to Google Shopping while high-converting badges stay untouched on the storefront.
 3. 100% Non-destructive: Never mutates original images or variant IDs; includes 1-click snapshot restore.
 
-We're currently rolling out agency partner accounts with extended trials and direct support. 
+Pricing is a flat $65/mo (includes 500 images/mo) with a 14-day free trial. We're currently rolling out agency partner accounts with complimentary test sandboxes and direct onboarding support.
 
 Would you be open to a 3-minute video overview or a complimentary agency test sandbox for your media buyers?
 
@@ -61,7 +61,7 @@ Best regards,
 
 [Your Name]
 Founder, AdFeed Clean
-[Shopify App Store URL]
+[SHOPIFY_APP_STORE_URL]
 ```
 
 ---

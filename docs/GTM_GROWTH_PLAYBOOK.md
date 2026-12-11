@@ -1,81 +1,86 @@
 # AdFeed Clean: Google Shopping — Go-To-Market (GTM) & Merchant Acquisition Playbook
 
-本ドキュメントは、**AdFeed Clean: Google Shopping** のShopify App Store審査通過後、**「待っているだけでは増えない」** という課題を打破し、キルスイッチ基準（リリース後60日で20社インストール、課金転換）を突破して初期トラクションを獲得するための実践的営業・マーケティング行動計画です。
+> **最終更新日**: 2026-12-11 (v2.0 — GMC XML補助フィード・ハイブリッド課金・オンボーディングシーケンス完全準拠版)  
+> **対象アプリ**: AdFeed Clean: Google Shopping (Shopify App Store 審査通過済)
+
+本ドキュメントは、**AdFeed Clean: Google Shopping** のShopify App Store公開直後から、**「待っているだけでは増えない（レビュー0件の壁）」** を打破し、キルスイッチ基準（リリース後60日で20社インストール・有料課金転換）を突破するための実践的営業・マーケティング・オンボーディング行動計画です。
 
 ---
 
 ## 1. 現実認識：なぜ初期アプリは「待ち」では0インストールなのか？
 
-1. **レビューゼロの壁**:
-   - Shopify App Storeでは、レビューが0件の新規アプリは検索順位が下位に置かれ、マーチャントも月額$65の有料アプリを警戒して自発的にはインストールしません。
-   - **「最初の5件の5つ星レビュー」** を獲得した瞬間から、Shopifyの推薦アルゴリズムに乗り、オーガニックな自然流入が発生し始めます。
-2. **勝負は「ピンポイントのアウトバウンド（困っている人を直接助ける）」**:
-   - 不特定多数への広告を打つのではなく、「今まさにGoogle広告が画像ポリシー違反（Promotional Overlay）で止まって悲鳴を上げているマーチャント」を狙い撃ちにして直接解決策を提示します。
+1. **レビューゼロの壁（Cold Start問題）**:
+   - Shopify App Storeでは、レビューが0件の新規アプリは検索順位が下位に置かれ、マーチャントも月額 \$65 の有料アプリを警戒して自発的にはインストールしません。
+   - **「最初の5件の★5レビュー」** を獲得した瞬間から、Shopifyの推薦アルゴリズムと検索CVRが劇的に改善し、オーガニック流入とApp Store広告が機能し始めます。
+2. **勝負は「ピンポイントのアウトバウンド（今困っている人を直接助ける）」**:
+   - 不特定多数への広告ではなく、「今まさにGoogle Merchant Centerで *Promotional overlay on image* の不承認を食らっているマーチャント」および「クライアントのGMC審査落ちに悩む代理店」を狙い撃ちにして直接解決策を提示します。
 
 ---
 
-## 2. 3大獲得チャネルと行動計画
+## 2. 最新プロダクト訴求ポイント（営業・案内の正確な仕様）
+
+営業トークやコミュニティ返信で**必ず正確に伝えるべき最新仕様**は以下の通りです：
+
+* **GMC連携の決定打（3分完了・公式アプリ制約を突破）**:
+  * Shopify標準の「Google & YouTube」アプリはカスタムメタフィールドの画像マッピングに対応していません。
+  * AdFeed Clean は、各商品の親＋全バリアントのクリーン画像を生成してメタフィールド（`safemedia.clean_ad_image_url`）に保存すると同時に、**Google Merchant Center 準拠の RSS 2.0 XML 補助フィードURL（`/api/feed-preview.xml?token=...`）** を自動生成・常時更新します。
+  * マーチャントは **GMCの「補助データソース（Supplemental Source）」にXML URLを1回貼るだけ（3分）** で、自社ストアのセール帯画像を1ピクセルも変えずに、Google Shoppingの `g:image_link` だけをクリーン画像に自動差し替えできます。
+* **透明で安心なハイブリッド料金体系**:
+  * **5件の無料カナリアプレビュー枠**（課金前・リスクゼロでAI品質とバリアント保護を確認）
+  * **14日間無料トライアル**（最大50枚まで本番カタログ同期を検証可能）
+  * **有料プラン**: 月額 **\$65 USD（約9,800円）** / 月間 **500枚** まで追加費用なし（501枚目以降は \$0.05/枚、想定外の請求を防ぐ **月間請求上限 \$100** セーフティキャップ付き）
+* **絶対にストアを壊さないフェイルセーフ設計**:
+  * 非破壊（元画像不変）、全バリアント紐付け100%保護、1クリック・タイムマシン復元、緊急サーキットブレーカー完備。
+
+---
+
+## 3. 3大獲得チャネルと行動計画
 
 ### チャネル 1: コミュニティ・スナイピング（即効性 ★★★★★）
 「Google広告の画像審査に落ちて困っている」マーチャントが書き込むプラットフォームを監視・検索し、解決策として案内します。
-
-#### 探索場所と検索クエリ
-- **Shopify Community Forums** (https://community.shopify.com/)
-  - `promotional overlay on image`
-  - `Google Merchant Center image disapproval`
-  - `promotional text watermark Google Shopping`
-- **Reddit** (`r/shopify`, `r/googleads`, `r/PPC`, `r/ecommerce`)
-  - `Google Shopping overlay disapproval`
-  - `Merchant Center badge violation`
-- **Twitter / X**:
-  - `Google Shopping "promotional overlay"` / `Merchant Center "image"`
-
----
+※シチュエーション別の最新スナイピング用ドラフト集は [COMMUNITY_OUTREACH_DRAFTS.md](file:///Users/yusuke/antigravity/Micro-SaaS/docs/COMMUNITY_OUTREACH_DRAFTS.md) を参照してください。
 
 ### チャネル 2: Shopify制作会社・Google広告代理店パートナーシップ（レバレッジ ★★★★★）
-マーチャント1社ずつではなく、**「Eコマース顧客を10〜50社抱えるShopify専門制作会社・広告代理店」** にアプローチします。
+マーチャント1社ずつではなく、**「Eコマース顧客を10〜50社抱えるShopify専門制作会社・広告代理店」** にアプローチします（ターゲット一覧は [OUTREACH_TARGETS.md](file:///Users/yusuke/antigravity/Micro-SaaS/docs/OUTREACH_TARGETS.md)）。
+* **代理店のペイン**: クライアントは「売上を伸ばすためにSALE帯や送料無料バナーを画像に入れたい」と要求するが、そのまま流すとGoogle広告が止まる。デザイナーに2パターン作らせる工数・コストも限界。
+* **提案価値**: 「クライアントの装飾画像を維持したまま、GMCの補助フィードURLを1回登録するだけで画像審査落ちをゼロにする自動化ツール（エージェンシー向けテスト枠あり）」。
 
-#### 代理店のペイン
-- クライアント（EC事業者）は「売上を伸ばすためにSALE帯や送料無料バナーを画像に入れたい」と要求する。
-- 代理店は「それをやるとGoogle広告がBANされるからやめてくれ」と説得するか、デザイナーに自社用と広告用の2パターン作らせてコストと手間が肥大化している。
-- **本アプリを提案された代理店のメリット**: 「クライアントの要望（装飾画像）を叶えつつ、Google広告のポリシー違反も手作業ゼロで自動回避できる神ツール」としてクライアントに価値提供できる。
-
----
-
-### チャネル 3: Googleショッピング実店舗スナイピング（確度 ★★★★☆）
-Google Shoppingで実際に広告を出しているが、画像規約違反のリスクが高いストア、あるいは自社サイトでは装飾画像を使っているのにGoogle Shoppingには出品できていないShopifyストアを特定してDM/メールを送ります。
+### チャネル 3: 実店舗「Before/After見本付き」ピンポイント営業（返信率 ★★★★★）
+セール帯・割引バッジを商品メイン画像に入れているShopifyストアを特定し、文章だけの営業ではなく **「御社の商品画像1枚をAIで白抜きしたBefore/After比較画像」** を添えてDM/メールを送ります。
 
 ---
 
-## 3. 実践用メッセージ・アプローチテンプレート集
+## 4. 実践用メッセージ・アプローチテンプレート集
+
+> **公開URL差し替え箇所**: `[SHOPIFY_APP_STORE_URL]` を公開確定後のURLへ一括置換して使用してください。
 
 ### テンプレート A: Shopify Community / Reddit で困っている人への返信（英語）
-**目的**: 売り込み感を消し、専門家としての親切なアドバイスに見せながらアプリを案内する。
+**目的**: 売り込み感を消し、専門家としての具体的な解決手順（XML補助フィード方式）を提示しながらアプリを案内する。
 
 ```text
-Subject / Reply:
-Hey there! I saw you're struggling with the Google Merchant Center "Promotional overlay on image" disapproval. 
+Hey there! I saw you're dealing with the Google Merchant Center "Promotional overlay on image" disapproval.
 
-This happens all the time when promotional badges ("SALE", "20% OFF", free shipping ribbons) are baked into your primary product images. 
+This is super common when sale badges ("20% OFF", "Free Shipping"), supplier watermarks, or text overlays are baked into your main Shopify product photos. Stripping them from your storefront hurts conversion rate, and Shopify's native Google & YouTube app doesn't let you map a separate image metafield directly.
 
-Google strictly requires clean editorial images, but removing those badges from your Shopify storefront usually hurts your conversion rate. 
+The cleanest workaround without redesigning your whole catalog is a "Dual-Feed" setup using a GMC Supplemental Feed:
+1. Keep your high-converting promotional images untouched on your Shopify storefront.
+2. Generate clean, policy-compliant versions of those images in the background (matching every variant ID).
+3. Plug a supplemental RSS/XML feed URL into Google Merchant Center (Data Sources -> Supplemental Sources) so Google overrides ONLY `g:image_link` for Shopping ads.
 
-The standard fix without redesigning your entire catalog is using a "Dual-Feed" approach:
-1. Keep your promotional images on your Shopify storefront (so customers keep buying).
-2. Use an automated tool to clean the badges in the background and store the clean image in a Shopify Metafield (`safemedia.clean_ad_image_url`).
-3. Map that metafield image into your Google & YouTube channel feed.
+We actually just launched a Shopify app called "AdFeed Clean: Google Shopping" built specifically to automate this end-to-end:
+- AI automatically erases promo badges/text/watermarks in ~5 seconds via webhook whenever you add/update products.
+- Generates a ready-to-paste GMC Supplemental XML feed URL (covering all variants) + stores clean URLs in a private metafield (`safemedia.clean_ad_image_url`).
+- 100% non-destructive (never touches storefront images or variant links, with 1-click snapshot rollback).
 
-We recently launched a Shopify app called "AdFeed Clean: Google Shopping" built specifically for this. It automatically detects and removes badges via AI in 5 seconds and maps to Google Shopping without touching your storefront images. 
+It includes 5 free preview tests + a 14-day free trial (up to 50 images) if you want to test it on your disapproved items risk-free: [SHOPIFY_APP_STORE_URL]
 
-Feel free to check it out on the Shopify App Store (there's a 14-day free trial + 5 free test items so you can test it risk-free): [Shopify App Store Link]
-
-Hope this helps you get your Merchant Center approved quickly!
+Happy to help walk you through connecting the supplemental feed in GMC if needed!
 ```
 
 ---
 
 ### テンプレート B: 日本のShopifyマーチャント向けコールドメール / 問い合わせフォーム
-**目的**: 自社ストアのセール画像を活かしながらGoogle広告の審査落ちをゼロにする価値を端的に伝える。
+**目的**: 自社ストアのセール画像を活かしながら、GMC補助フィード連携でGoogle広告の審査落ちをゼロにする価値を端的に伝える。
 
 ```text
 件名: 【貴社ストアのGoogle広告画像審査について】セール帯を残したまま広告ポリシー違反を自動回避する新手法のご案内
@@ -84,28 +89,28 @@ Hope this helps you get your Merchant Center approved quickly!
 （または ご代表者様）
 
 突然のご連絡にて失礼いたします。
-Shopifyマーチャント向けにGoogle広告画像最適化アプリを提供しております、AdFeed Clean開発チームの〇〇と申します。
+Shopifyマーチャント向けにGoogle広告画像最適化アプリを開発・提供しております、AdFeed Clean開発チームの〇〇と申します。
 
 貴社ストア（ [ストアURL] ）の魅力的な商品展開とセールバナー画像を拝見し、ご連絡差し上げました。
 
-現在、Googleショッピング広告（PMax / Google Merchant Center）では、「20%OFF」「送料無料」「SALE」などの文字や帯がついた商品画像をメイン画像に設定していると、【プロモーション用のオーバーレイ（ポリシー違反）】として広告が突然不承認・配信停止になる規制が急速に厳格化されております。
+現在、Googleショッピング広告（PMax / Google Merchant Center）では、「20%OFF」「送料無料」「SALE」などの文字や帯がついた商品画像をメイン画像に設定していると、【プロモーション用のオーバーレイ（ポリシー違反）】として広告が不承認・配信停止になるケースが急増しております。
 
-しかし、自社ストアの商品画像からセール帯を外してしまうと、サイト来訪者の購買率（CVR）が大きく低下してしまうというジレンマがございます。
+しかし、自社ストアの商品画像からセール帯を外してしまうとサイト上の購入率（CVR）が低下してしまい、かといって自社用・広告用の2種類を毎回手作業で作り分けるのも大きな負担となります。
 
-弊社が提供するShopify公認アプリ『AdFeed Clean: Google Shopping』は、この問題を「手作業ゼロ」で解決いたします：
+Shopify公認アプリ『AdFeed Clean: Google Shopping』は、このジレンマを「手作業ゼロ」で解決いたします：
 
-1. 【自社ストアは装飾付きのまま】: 高い購入率を生むセール帯やバッジはそのまま維持。
-2. 【広告用にはAIが自動白抜き】: 商品を登録・更新するだけで、AIが自動で文字・帯を消去した広告用クリーン画像を専用メタフィールドへ即座に生成。
-3. 【Google広告へ自動連携】: Google広告にはクリーン画像だけが自動配信され、審査落ち・アカウント停止を100%防止。
+1. 【自社ストアは装飾付きのまま】: 高い購入率を生むセール帯やバッジは1ピクセルも変更せず維持。
+2. 【広告用にはAIが自動白抜き】: Shopifyに商品を登録・更新するだけで、AIが約5秒で文字・帯・透かしを自動消去（全バリアント対応）。
+3. 【GMCへ3分で自動連携】: アプリが自動発行する「Google Merchant Center用 補助フィードURL（XML）」をGMCに1回登録するだけで、広告画像だけが常にクリーンな状態へ自動上書きされます。
+4. 【完全非破壊＆1クリック復元】: 元画像やバリアント紐付けを一切壊さず、万一の際も1クリックで即座に元へ戻せます。
 
-現在、Shopify App Storeにて14日間の無料トライアルを実施しております。
-最初の5商品は完全無料で仕上がりと安全性をご確認いただけますので、Google広告の配信安定化と売上最大化にお役立ていただければ幸いです。
+現在、Shopify App Storeにて「5商品の無料テスト枠」および「14日間の無料トライアル（最大50枚）」をご提供しております（本契約も月額$65・月500枚内包で安心してご利用いただけます）。
 
 ▼ Shopify App Store アプリ詳細ページ
-[アプリストアのURL]
+[SHOPIFY_APP_STORE_URL]
 
-ご不明点や設定のサポートがございましたら、本メールへのご返信にて喜んでオンラインサポート（無料）をさせていただきます。
-貴社のさらなる売上拡大を心より応援しております。
+もしよろしければ、Google Merchant Centerの補助フィード設定まで無料（オンライン15分程度）で並走サポートさせていただきます。
+貴社の広告配信の安定化と売上拡大にお役立ていただければ幸いです。
 
 --------------------------------------------------
 AdFeed Clean サポートチーム
@@ -125,28 +130,26 @@ AdFeed Clean サポートチーム
 パートナーアライアンス / 広告運用ご担当者様
 
 突然のご連絡にて失礼いたします。
-Shopifyアプリ『AdFeed Clean: Google Shopping』を開発・運営しております、〇〇と申します。
+Shopify公認アプリ『AdFeed Clean: Google Shopping』を開発・運営しております、〇〇と申します。
 
-貴社が手掛けられている高品質なShopify構築実績および広告運用サービスを拝見し、貴社のクライアントワークにおける「画像二重管理の手間」と「Google広告の画像ポリシー違反（Promotional Overlay）による審査落ちリスク」を劇的に解消できるツールとして、ご案内させていただきたくご連絡いたしました。
+貴社が手掛けられているShopify構築実績および広告運用サービスを拝見し、貴社のクライアントワークにおける「画像二重管理の手間」と「Google Merchant Centerの画像ポリシー違反（Promotional Overlay）による審査落ちリスク」を劇的に解消できるツールとしてご案内したくご連絡いたしました。
 
 ■ 多くの代理店様・制作会社様が直面する課題：
 ・クライアントは「ECサイト上のメイン画像にSALE帯やバッジを入れたい」と要望する。
-・しかし、そのままGoogleショッピング（PMax）に流すとポリシー違反で広告停止になり、広告成果が悪化する。
-・回避するためにデザイナーが自社用と広告用の2種類の画像を制作・アップロード・管理しており、多大な工数が発生している。
+・しかし、そのままGoogleショッピング（PMax）に流すとポリシー違反で広告停止になり、成果が悪化する。
+・Shopify標準の「Google & YouTube」チャネルでは別画像のメタフィールド指定ができず、デザイナーが2種類の画像を手動管理する膨大な工数が発生している。
 
 ■ 『AdFeed Clean』が提供する解決策：
-・クライアントがShopifyに装飾入り画像を1枚アップロードするだけで、裏側のAIが5秒で文字・帯を白抜き消去し、広告用クリーン画像をメタフィールドへ自動格納。
-・ストア画像は一切破壊せず、Google Merchant Center連携フィード側だけにクリーン画像を分離配信（Dual-Feed方式）。
-・バリアント紐付けの完全保護および1クリック復元機能を完備。
+・クライアントがShopifyに装飾入り画像を通常通りアップロードするだけで、裏側のAIが約5秒で文字・帯・透かしを自動消去（全バリアント対応）。
+・アプリが **GMC準拠のXML補助フィードURL** を自動生成するため、GMCの補助データソースに1回登録するだけで、自社ストアの画像を1ピクセルも変えずに広告用画像のみをクリーン画像へ自動差し替え。
+・バリアント紐付けの完全保護、1クリック復元、緊急停止スイッチを完備し、クライアントのストアを壊すリスクはゼロ。
 
-貴社のクライアントストアに導入いただくことで、クリエイティブ制作工数を削減しながら、Google広告の不承認による売上損失を確実に防ぐことが可能となります。
+貴社のクライアントストアに導入いただくことで、クリエイティブ制作工数を削減しながら、セール時期の突発的な広告停止リスクを完全に遮断できます。
 
-もしご興味をお持ちいただけましたら、貴社およびクライアント様向けの特別トライアルアカウントや、設定支援のご案内をさせていただければ幸いです。
+もしご興味をお持ちいただけましたら、代理店様向けの検証用テスト枠や、実際の挙動デモ（15分程度）のご案内をさせていただければ幸いです。
 
-15分ほどオンラインで実際の挙動デモをお見せすることも可能ですので、ご都合の良い日時をご教示いただけますと幸甚に存じます。
-
-▼ アプリ公式ページ / Shopify App Store
-[アプリストアのURL]
+▼ Shopify App Store アプリ詳細ページ
+[SHOPIFY_APP_STORE_URL]
 
 --------------------------------------------------
 AdFeed Clean アライアンス担当
@@ -157,61 +160,108 @@ AdFeed Clean アライアンス担当
 ---
 
 ### テンプレート D: 海外（米国・英国）Shopify/PPCエージェンシー向けパートナー提案（英語）
-**目的**: 英語圏のPPC Agency OwnerやHead of Paid Searchに30秒で刺さる、超短文・Benefit-Firstのコールドメール。
+**目的**: 英語圏のAgency OwnerやHead of Paid Searchに30秒で刺さる、超短文・Benefit-Firstのコールドメール。
 
 ```text
-Subject: Automating Google Merchant Center image compliance for your Shopify clients
+Subject: Automating Google Merchant Center "promotional overlay" fixes for your Shopify clients
 
 Hi [Name or "Team"],
 
-Quick question: Do your Shopify eCommerce clients ever insist on putting sale badges, discount ribbons, or "30% OFF" overlays on their product images, only to get flagged by Google Merchant Center for "Promotional overlay on image"?
+Quick question: Do your Shopify eCommerce clients ever insist on putting sale badges, discount ribbons, or "30% OFF" overlays on their product images—only to get flagged by Google Merchant Center for "Promotional overlay on image"?
 
-Stripping those badges from their store hurts on-site CVR, but leaving them breaks their Google Shopping & PMax campaigns.
+Stripping those badges from their store hurts on-site CVR, and Shopify's native Google & YouTube app doesn't let you swap out image URLs cleanly.
 
-We built a new Shopify app specifically for agencies to eliminate this headache:
+We just launched a Shopify-approved app built specifically for this:
 👉 AdFeed Clean: Google Shopping
 
-How it helps your team:
-1. Zero manual editing: Merchants upload promotional images as normal. Our background AI erases badges/text in ~5s.
-2. Dual-Feed Routing: High-converting badges stay on the storefront; clean images are automatically saved to Shopify Metafields (`safemedia.clean_ad_image_url`) for Google Shopping feeds.
-3. 100% Non-destructive: Never mutates original images or variant IDs; includes 1-click snapshot restore.
+How it saves your team hours every week:
+1. Zero manual editing: Merchants upload promo images as normal. Our background AI removes badges/text/watermarks across all variants in ~5s.
+2. Ready-to-paste GMC Supplemental XML Feed: Paste one auto-updating XML URL into Merchant Center's Supplemental Sources—clean images go to Google Shopping while high-converting badges stay untouched on the storefront.
+3. 100% Non-destructive: Never mutates master images or breaks variant IDs; includes 1-click snapshot rollback.
 
-We are currently rolling out agency partner accounts with extended trials and direct integration support.
+Pricing is a flat $65/mo (includes 500 images/mo) with a 14-day free trial. We're also offering complimentary agency sandbox access and direct onboarding support for media buyers.
 
-Would you be open to a 3-minute video overview or a complimentary agency test sandbox for your media buyers?
+Open to a quick 3-minute walkthrough video or a test sandbox for one of your clients?
 
 Best regards,
 
 [Your Name]
 Founder, AdFeed Clean
-[Shopify App Store URL]
+[SHOPIFY_APP_STORE_URL]
 ```
 
 ---
 
-## 4. 最初の5件「5つ星レビュー」獲得プロトコル
+## 5. 初期顧客オンボーディング＆「最初の★5レビュー5件」獲得シーケンス
 
-1. **個別手厚いオンボーディング**:
-   - 初期にインストールしてくれたマーチャント（またはアウトバウンドで獲得したマーチャント）には、アプリ内チャットやメールで「Google Merchant Centerの設定まで完全無料でサポートします」と申し出る。
-2. **レビュー依頼の黄金タイミング**:
-   - Google Merchant Centerで審査が通り、エラーが解消された瞬間（「Google広告が無事承認されました！」のタイミング）に、すかさず以下のメッセージを送る：
-   > "審査通過おめでとうございます！お役に立てて本当に嬉しいです。もしよろしければ、Shopify App Storeに短いレビューを一言いただけないでしょうか？まだ立ち上げたばかりのアプリのため、〇〇様からのレビューがチームの大きな支えになります！ [レビュー投稿リンク]"
-3. **レビュー目標**: リリース後30日以内に**5件の5つ星**を獲得する。
+インストール検知（Phase 0の通知機能）を受けたら、以下の4通シーケンスで手動コンシェルジュ対応を徹底します。
+
+| タイミング | 目的 | アクション（日英対応） |
+| :--- | :--- | :--- |
+| **Day 0**<br>*(インストール24h以内)* | **初回感動（Aha!体験）の創出** | ウェルカムメール送付。「まずは1商品で無料カナリアテストを試し、GMC補助フィード設定が必要なら15分無料でサポートします」と案内。 |
+| **Day 3**<br>*(未同期の場合)* | **離脱防止・詰まり解消** | 「カナリアテストやGMCへのXML URL登録でつまずいている点はありませんか？」と1行フォロー。 |
+| **Day 7〜10**<br>*(審査通過・同期完了後)* | **★5レビュー獲得（黄金タイミング）** | クリーン画像生成＆GMC承認が完了した瞬間に、レビュー依頼リンクを送付。 |
+| **Day 12**<br>*(トライアル終了2日前)* | **有料転換の安心感担保** | 14日間の実績（処理枚数・保護されたバリアント数）を報告し、質問があれば即対応する旨を伝える。 |
+
+### レビュー依頼テンプレート（英語 / 日本語）
+
+**English:**
+```text
+Subject: Quick favor? (Glad your Google Shopping images are clean!)
+
+Hi [Name],
+
+So glad to hear AdFeed Clean got your promotional overlay issues sorted out smoothly!
+
+Since we just launched on the Shopify App Store, early reviews make a huge difference in helping other merchants find us. If you have 30 seconds, would you mind leaving a quick honest review about your experience?
+
+👉 Leave a review here: [SHOPIFY_APP_STORE_URL]#modal-show=WriteReviewModal
+
+Even 1-2 sentences about how it helped with Google Merchant Center or saved your team time would mean the world to us.
+
+Thanks again for being one of our founding merchants!
+[Your Name]
+```
+
+**日本語:**
+```text
+件名: 【お礼とお願い】Googleショッピングの画像連携が無事完了しましたでしょうか？
+
+〇〇様
+
+AdFeed Cleanをご利用いただきありがとうございます！
+クリーン画像の生成およびGoogle Merchant Centerとの連携がお役に立てておりましたら大変嬉しく思います。
+
+公開したばかりのアプリのため、もしよろしければ30秒ほどお時間をいただき、Shopify App Storeに率直なご感想（1〜2行でも構いません）をレビューとしてご投稿いただけないでしょうか？
+
+▼ レビュー投稿ページ
+[SHOPIFY_APP_STORE_URL]#modal-show=WriteReviewModal
+
+初期ユーザー様からの温かいお声が、今後の機能改善および開発チームの最大の励みになります。
+引き続き何かお困りのことがあればいつでもお気軽にご返信ください！
+```
 
 ---
 
-## 5. Google Merchant Center連携マニュアル（マーチャント配布用）
+## 6. Google Merchant Center 連携マニュアル（マーチャント配布用・最新XML補助フィード方式）
 
-マーチャントがアプリをインストールした後に迷わないよう、以下のセットアップガイドを用意し、アプリ内またはメールで案内します：
+マーチャントがアプリをインストールした後に3分で連携を完了できるよう、以下の最新ガイドを案内します。
 
 ### ステップ1: AdFeed Clean でクリーン画像を生成
-- アプリをインストール後、自動保護が「有効（Active）」になっていることを確認。
-- 商品画像を更新すると、AIが自動でクリーン画像を生成し、メタフィールド `safemedia.clean_ad_image_url` に保存されます。
+1. Shopify管理画面から **AdFeed Clean: Google Shopping** を開きます。
+2. まず **Step 2: Canary Test（無料サンプルテスト）** で1商品を試し、自社ストア画像が変わっていないことと、AIクリーン画像の品質を確認します。
+3. 問題なければ **14日間無料トライアル** を開始し、**Full Catalog Batch Sync** で既存商品のクリーン画像を一括生成します（以降は商品登録・更新のたびにWebhookで自動処理されます）。
 
-### ステップ2: Google & YouTube アプリ（Shopify標準）での連携方法
-1. Shopify管理画面 ➔ 販売チャネル ➔ **「Google & YouTube」** を開く。
-2. 設定 ➔ **商品フィード設定（Product feed settings）** を選択。
-3. 画像の参照先として、カスタムメタフィールド `safemedia.clean_ad_image_url` をプライマリ画像属性（`image_link`）にマッピング。
-4. Google Merchant Center にフィードが再送信され、プロモーション帯のないクリーン画像として審査に合格します。
+### ステップ2: Google Merchant Center（GMC）へ XML補助フィードを登録（所要3分）
+1. AdFeed Clean ダッシュボードの **「Channel Distribution Status」** パネルから、**`RSS XML Feed`** のURL（`https://.../api/feed-preview.xml?shop=...&token=...`）をコピーします。
+2. **Google Merchant Center（Merchant Center Next）** を開き、左メニューから **「設定（歯車アイコン）」➔「データソース（Data sources）」** を開きます。
+3. **「補助ソース（Supplemental sources）」** タブをクリックし、**「補助商品データを追加（Add supplemental product data）」** を選択します。
+4. 入力方法で **「ファイルから商品を追加（Add products from a file）」➔「ファイルへのリンクを入力（Enter a link to your file）」** を選び、ステップ1でコピーした XML URL を貼り付けます。
+5. 取得スケジュールを **「毎日（Daily）」** に設定し、既存のメイン商品データソース（ShopifyのGoogle & YouTubeチャネル）に紐づけて保存します。
+6. 初回取得（Fetch now）を実行すると、全バリアントの `g:id` に一致する商品の **`g:image_link` のみがクリーン画像へ自動上書き** されます。
 
-*(※各種サードパーティ製フィード管理アプリ（DataFeedWatch, Simprosys等）をお使いの場合も、カスタムフィールドに `safemedia.clean_ad_image_url` を指定するだけで即座に連携可能です。)*
+### ステップ3: 審査リクエスト（既に不承認の商品がある場合）
+1. GMC の **「商品（Products）」➔「要対応（Needs attention）」** を開きます。
+2. 対象商品の画像がクリーン画像に更新されていることを確認し、**「審査をリクエスト（Request review）」** をクリックします（通常24〜72時間以内に承認されます）。
+
+*(※Simprosys、DataFeedWatch、Feedonomics、Meta Catalog（Facebook & Instagram）等をお使いの場合は、XML/JSONフィードURLまたはカスタムメタフィールド `safemedia.clean_ad_image_url` を指定することで同様に即座に連携可能です。)*

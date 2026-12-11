@@ -17,7 +17,10 @@ import {
   AdFeedPreviewResponse,
   GpuSlotLockRecord,
   SanitizedErrorResponse,
+  AdminTenantSummary,
+  AdminTenantsResponse,
 } from "./types";
+import { dispatchAdminAlert } from "./notify";
 import { ShopifyVariantManager, ShopifyAuthError } from "./shopify";
 import { SnapshotEngine } from "./snapshot";
 import { RunPodClient, CleanAdImageResult } from "./runpod_client";
@@ -2835,6 +2838,18 @@ export default {
               }
             } catch {}
           }
+          ctx.waitUntil(
+            dispatchAdminAlert(env, {
+              event: "APP_UNINSTALLED",
+              shop: webhookShop,
+              planStatus: bState.planStatus,
+              details: {
+                canaryUsed: bState.canaryUsedCount ?? 0,
+                trialUsed: bState.trialUsedCount ?? 0,
+                hasEverSubscribed: Boolean(bState.hasEverSubscribed),
+              },
+            })
+          );
         }
         return Response.json(
           { success: true, shop: webhookShop, message: "App uninstall processed successfully." },
@@ -3217,6 +3232,19 @@ function renderOAuthEscapeHtml(authUrl: string): string {
         console.warn("[OAuth] Auto metafield/legacy-webhook cleanup warning:", err);
       }
 
+      // Dispatch fail-safe admin lifecycle alert (non-blocking via ctx.waitUntil)
+      ctx.waitUntil(
+        dispatchAdminAlert(env, {
+          event: "APP_INSTALLED",
+          shop: requestedShop,
+          planStatus: tenantBilling.planStatus,
+          details: {
+            reinstall: Boolean(tenantBilling.hasEverSubscribed || (tenantBilling.canaryUsedCount ?? 0) > 0),
+            canaryUsed: tenantBilling.canaryUsedCount ?? 0,
+          },
+        })
+      );
+
       // Redirect into Shopify Admin Embedded App
       const apiKey = env.SHOPIFY_API_KEY || "safemedia_shield_app_key";
       const embeddedAppUrl = `https://${requestedShop}/admin/apps/${apiKey}`;
@@ -3264,6 +3292,196 @@ function renderOAuthEscapeHtml(authUrl: string): string {
       ((adminSecretHeader && timingSafeEqual(adminSecretHeader.trim(), env.ADMIN_API_SECRET.trim())) ||
         (bearerToken && timingSafeEqual(bearerToken, env.ADMIN_API_SECRET.trim())))
     );
+
+    // 1.3 Admin Operations API: Multi-Tenant Funnel & Kill-Switch Monitor (Strict Admin-Only)
+    if (url.pathname === "/api/admin/tenants" && request.method === "GET") {
+      if (!isAdminAuthorized) {
+        return Response.json(
+          { error: "Admin authorization required.", code: "ADMIN_UNAUTHORIZED" },
+          { status: 403, headers: corsHeaders }
+        );
+      }
+
+      const billingMap = new Map<string, TenantBillingState>();
+      const authMetaMap = new Map<string, { installedAt: string | null; uninstalledAt: string | null }>();
+
+      // Include in-memory states (useful in unit/integration test environments without R2)
+      for (const [shopKey, bState] of billingStatesByShop.entries()) {
+        if (isValidShopDomain(shopKey)) {
+          billingMap.set(shopKey, bState);
+        }
+      }
+
+      if (env.SNAPSHOT_BUCKET) {
+        let cursor: string | undefined = undefined;
+        let pages = 0;
+        const MAX_LIST_PAGES = 20;
+        const billingKeys: Array<{ shop: string; key: string }> = [];
+        const authKeys: Array<{ shop: string; key: string }> = [];
+
+        try {
+          while (pages < MAX_LIST_PAGES) {
+            const listed = await env.SNAPSHOT_BUCKET.list({
+              prefix: "state/",
+              limit: 500,
+              cursor,
+            });
+            for (const obj of listed.objects) {
+              const billingMatch = obj.key.match(/^state\/([^/]+)\/billing\.json$/);
+              if (billingMatch && isValidShopDomain(billingMatch[1])) {
+                billingKeys.push({ shop: billingMatch[1], key: obj.key });
+                continue;
+              }
+              const authMatch = obj.key.match(/^state\/([^/]+)\/auth\.json$/);
+              if (authMatch && isValidShopDomain(authMatch[1])) {
+                authKeys.push({ shop: authMatch[1], key: obj.key });
+              }
+            }
+            pages += 1;
+            if (!listed.truncated || !listed.cursor) break;
+            cursor = listed.cursor;
+          }
+
+          await Promise.all(
+            billingKeys.map(async ({ shop, key }) => {
+              try {
+                const obj = await env.SNAPSHOT_BUCKET!.get(key);
+                if (obj) {
+                  const parsed = (await obj.json()) as TenantBillingState;
+                  if (parsed && typeof parsed === "object") {
+                    billingMap.set(shop, parsed);
+                  }
+                }
+              } catch {}
+            })
+          );
+
+          await Promise.all(
+            authKeys.map(async ({ shop, key }) => {
+              try {
+                const obj = await env.SNAPSHOT_BUCKET!.get(key);
+                if (obj) {
+                  // Security invariant: NEVER read or expose accessToken / refreshToken
+                  const parsed = (await obj.json()) as Partial<TenantAuthState>;
+                  authMetaMap.set(shop, {
+                    installedAt: typeof parsed?.installedAt === "string" ? parsed.installedAt : null,
+                    uninstalledAt: typeof parsed?.uninstalledAt === "string" ? parsed.uninstalledAt : null,
+                  });
+                }
+              } catch {}
+            })
+          );
+        } catch (err) {
+          console.warn("[AdminTenants] Partial R2 listing error:", err);
+        }
+      }
+
+      const allShops = new Set<string>([...billingMap.keys(), ...authMetaMap.keys()]);
+      const byPlanStatus: Record<string, number> = {};
+      let activeInstalled = 0;
+      let uninstalled = 0;
+      let totalCanaryImagesUsed = 0;
+      let totalTrialImagesUsed = 0;
+      let totalMonthlyImagesUsed = 0;
+      let paidOrActiveCount = 0;
+      let trialActiveCount = 0;
+
+      const tenants: AdminTenantSummary[] = [];
+      for (const shop of allShops) {
+        const b = billingMap.get(shop);
+        const a = authMetaMap.get(shop);
+        const planStatus = b?.planStatus ?? "CANARY_TRIAL";
+        const isInstalled = !a?.uninstalledAt;
+        const canaryUsed = b?.canaryUsedCount ?? 0;
+        const canaryLimit = b?.canaryLimit ?? CANARY_FREE_LIMIT;
+        const trialUsed = b?.trialUsedCount ?? 0;
+        const trialLimit = b?.trialLimit ?? TRIAL_CAP_LIMIT;
+        const monthlyUsed = b?.monthlyUsageCount ?? 0;
+        const monthlyIncluded = b?.monthlyIncludedCount ?? MONTHLY_INCLUDED_LIMIT;
+
+        if (isInstalled) {
+          activeInstalled += 1;
+        } else {
+          uninstalled += 1;
+        }
+        byPlanStatus[planStatus] = (byPlanStatus[planStatus] ?? 0) + 1;
+        totalCanaryImagesUsed += canaryUsed;
+        totalTrialImagesUsed += trialUsed;
+        totalMonthlyImagesUsed += monthlyUsed;
+
+        if (isInstalled && (planStatus === "ACTIVE" || planStatus === "PAUSED_USAGE_CAP_REACHED")) {
+          paidOrActiveCount += 1;
+        }
+        if (isInstalled && (planStatus === "TRIAL_14D_ACTIVE" || planStatus === "TRIAL_ACTIVE" || planStatus === "TRIAL_CAP_REACHED")) {
+          trialActiveCount += 1;
+        }
+
+        let followUpReason: string | null = null;
+        if (!isInstalled) {
+          followUpReason = "Uninstalled — collect churn feedback";
+        } else if (planStatus === "CANARY_TRIAL" && canaryUsed === 0) {
+          followUpReason = "Installed with 0 canary tests — send Day 0/3 concierge check-in";
+        } else if (planStatus === "CANARY_TRIAL" && canaryUsed > 0) {
+          followUpReason = "Canary tested — offer GMC XML setup help to start 14-day trial";
+        } else if (planStatus === "TRIAL_CAP_REACHED") {
+          followUpReason = "Trial 50-image cap reached — high-intent upgrade candidate";
+        } else if (planStatus === "PAUSED_USAGE_CAP_REACHED") {
+          followUpReason = "Monthly $100 cap reached — contact merchant to raise cap";
+        } else if ((planStatus === "TRIAL_14D_ACTIVE" || planStatus === "TRIAL_ACTIVE") && trialUsed > 0) {
+          followUpReason = "Trial active with synced images — ask for 5-star review after GMC approval";
+        }
+
+        tenants.push({
+          shop,
+          installed: isInstalled,
+          installedAt: a?.installedAt ?? null,
+          uninstalledAt: a?.uninstalledAt ?? null,
+          firstInstalledAt: b?.firstInstalledAt ?? null,
+          planStatus,
+          canaryUsedCount: canaryUsed,
+          canaryLimit,
+          trialUsedCount: trialUsed,
+          trialLimit,
+          monthlyUsageCount: monthlyUsed,
+          monthlyIncludedCount: monthlyIncluded,
+          autoSyncEnabled: Boolean(b?.autoSyncEnabled),
+          circuitBreakerTripped: Boolean(b?.circuitBreakerTripped),
+          hasEverSubscribed: Boolean(b?.hasEverSubscribed),
+          activatedAt: b?.activatedAt ?? null,
+          updatedAtMs: b?.updatedAtMs ?? null,
+          needsFollowUp: Boolean(followUpReason),
+          followUpReason,
+        });
+      }
+
+      tenants.sort((x, y) => (y.updatedAtMs ?? 0) - (x.updatedAtMs ?? 0));
+
+      const INSTALL_TARGET_60D = 20;
+      const responsePayload: AdminTenantsResponse = {
+        success: true,
+        generatedAt: new Date().toISOString(),
+        environment: env.ENVIRONMENT || "production",
+        summary: {
+          totalTenants: tenants.length,
+          activeInstalled,
+          uninstalled,
+          byPlanStatus,
+          totalCanaryImagesUsed,
+          totalTrialImagesUsed,
+          totalMonthlyImagesUsed,
+          killSwitch60d: {
+            installTarget: INSTALL_TARGET_60D,
+            currentInstalls: tenants.length,
+            installProgressPct: Math.min(100, Math.round((tenants.length / INSTALL_TARGET_60D) * 100)),
+            paidOrActiveCount,
+            trialActiveCount,
+          },
+        },
+        tenants,
+      };
+
+      return Response.json(responsePayload, { headers: corsHeaders });
+    }
 
     if (!isWebhookRoute && !isOAuthRoute && !isBillingConfirmRoute && !isPublicFeedRoute && !isAdminAuthorized) {
       const isMissing = !providedToken || !providedToken.trim();
@@ -3807,6 +4025,22 @@ function renderOAuthEscapeHtml(authUrl: string): string {
         bState.autoSyncEnabled = false;
       }
       await saveShopBillingState(env, bState);
+
+      ctx.waitUntil(
+        dispatchAdminAlert(env, {
+          event: isApproved
+            ? bState.planStatus === "ACTIVE"
+              ? "BILLING_ACTIVATED"
+              : "BILLING_TRIAL_STARTED"
+            : "BILLING_DECLINED",
+          shop: shopParam,
+          planStatus: bState.planStatus,
+          details: {
+            trialDays: bState.trialDays,
+            hasEverSubscribed: Boolean(bState.hasEverSubscribed),
+          },
+        })
+      );
 
       const apiKey = env.SHOPIFY_API_KEY || "";
       const redirectTarget = apiKey
