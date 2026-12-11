@@ -8,16 +8,16 @@
 
 ## 0. 送信進捗トラッカー
 
-| No | 会社名 | エリア | 問い合わせURL | ステータス | 送信日 | 備考・返信状況 |
-| :-: | :--- | :-: | :--- | :-: | :--- | :--- |
-| 1 | アナグラム株式会社 | 国内 | [問い合わせフォーム](https://anagrams.jp/contact/) | ⬜ 未送信 | | |
-| 2 | 株式会社オーリーズ | 国内 | [問い合わせフォーム](https://allis-co.com/contact/) | ⬜ 未送信 | | |
-| 3 | 株式会社GO RIDE | 国内 | [問い合わせフォーム](https://goriderep.com/contact/) | ⬜ 未送信 | | |
-| 4 | 株式会社コマースメディア | 国内 | [問い合わせフォーム](https://commerce-media.info/contact/) | ⬜ 未送信 | | |
-| 5 | Solutions 8 | 米国 | [Contact Us](https://sol8.com/contact-us/) | ⬜ 未送信 | | |
-| 6 | KlientBoost | 米国 | [Contact Us](https://klientboost.com/contact/) | ⬜ 未送信 | | |
-| 7 | Inflow | 米国 | [Contact Us](https://www.goinflow.com/contact/) | ⬜ 未送信 | | |
-| 8 | Disruptive Advertising | 米国 | [Contact Us](https://disruptiveadvertising.com/contact-us/) | ⬜ 未送信 | | |
+| No | 会社名 | エリア | 公開メールアドレス | 問い合わせURL | ステータス | 送信日 |
+| :-: | :--- | :-: | :--- | :--- | :-: | :--- |
+| 1 | アナグラム株式会社 | 国内 | `info@anagrams.jp` | [問い合わせフォーム](https://anagrams.jp/contact/) | ⬜ 未送信 | |
+| 2 | 株式会社オーリーズ | 国内 | `info@allis-co.com` | [問い合わせフォーム](https://allis-co.com/contact/) | ⬜ 未送信 | |
+| 3 | 株式会社GO RIDE | 国内 | `info@goriderep.com` | [問い合わせフォーム](https://goriderep.com/contact/) | ⬜ 未送信 | |
+| 4 | 株式会社コマースメディア | 国内 | `ec@commerce-media.info` (`info@`) | [問い合わせフォーム](https://commerce-media.info/contact/) | ⬜ 未送信 | |
+| 5 | Solutions 8 | 米国 | `marketing@sol8.com` | [Contact Us](https://sol8.com/contact-us/) | ⬜ 未送信 | |
+| 6 | KlientBoost | 米国 | `friends@klientboost.com` | [Contact Us](https://klientboost.com/contact/) | ⬜ 未送信 | |
+| 7 | Inflow | 米国 | `info@GoInflow.com` | [Contact Us](https://www.goinflow.com/contact/) | ⬜ 未送信 | |
+| 8 | Disruptive Advertising | 米国 | `hello@disruptiveadvertising.com` | [Contact Us](https://disruptiveadvertising.com/contact-us/) | ⬜ 未送信 | |
 
 ---
 
