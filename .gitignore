@@ -44,3 +44,4 @@ build/
 
 # Agent teamwork temporary artifacts
 .agents/teamwork/
+.snipe_cache/

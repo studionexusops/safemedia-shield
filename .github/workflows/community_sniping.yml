@@ -1,0 +1,53 @@
+name: Remote Community Sniping
+
+on:
+  schedule:
+    # Runs daily at 00:00 UTC (09:00 JST)
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (print matches without sending Discord alerts)"
+        required: false
+        default: false
+        type: boolean
+      max_items:
+        description: "Max threads to notify per run"
+        required: false
+        default: "5"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  snipe-and-notify:
+    name: Fetch New Threads & Notify Discord
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Restore seen thread cache
+        uses: actions/cache@v4
+        with:
+          path: .snipe_cache
+          key: snipe-seen-${{ github.run_id }}
+          restore-keys: |
+            snipe-seen-
+
+      - name: Run community sniping script
+        env:
+          DISCORD_ALERT_WEBHOOK_URL: ${{ secrets.DISCORD_ALERT_WEBHOOK_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_ALERTS_RSS_URLS: ${{ secrets.GOOGLE_ALERTS_RSS_URLS }}
+          EXTRA_RSS_URLS: ${{ secrets.EXTRA_RSS_URLS }}
+        run: |
+          ARGS="--max-items ${{ github.event.inputs.max_items || '5' }}"
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          python scripts/snipe_community.py $ARGS
