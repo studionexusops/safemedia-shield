@@ -2,7 +2,7 @@
 
 > **作成日**: 2026-12-11  
 > **対象アプリ**: [AdFeed Clean: Google Shopping (Shopify App Store)](https://apps.shopify.com/adfeed-clean-google-shopping)  
-> **使い方**: 各社の問い合わせフォームを開き、下の「件名」「本文」をコピーして `[お名前]` `[連絡先]` だけ埋めて送信してください（1社あたり約1分）。
+> **使い方**: 各社の問い合わせフォームを開き、下の「件名」「本文」をコピーして `Studio Nexus Ops` `[連絡先]` だけ埋めて送信してください（1社あたり約1分）。
 
 ---
 
@@ -38,7 +38,7 @@
 パートナーアライアンス / 広告運用ご担当者様
 
 突然のご連絡にて失礼いたします。
-Shopifyマーチャント向けGoogle広告画像最適化アプリ『AdFeed Clean: Google Shopping』を開発・運営しております、[お名前]と申します。
+Shopifyマーチャント向けGoogle広告画像最適化アプリ『AdFeed Clean: Google Shopping』を開発・運営しております、Studio Nexus Opsと申します。
 
 貴社ブログ等で発信されているShopifyとデータフィード（Googleショッピング / P-MAX）の高度な設計ノウハウ、またフィードフォースグループとしての圧倒的な知見を拝見し、ぜひ現場の運用負荷を下げるツールとしてご案内したくご連絡いたしました。
 
@@ -60,9 +60,9 @@ https://apps.shopify.com/adfeed-clean-google-shopping
 お忙しいところ恐れ入りますが、ご検討のほどよろしくお願い申し上げます。
 
 --------------------------------------------------
-[お名前]
+Studio Nexus Ops
 AdFeed Clean 開発・運営チーム
-[メールアドレス / 連絡先]
+studio.nexus.ops@gmail.com
 --------------------------------------------------
 ```
 
@@ -83,7 +83,7 @@ AdFeed Clean 開発・運営チーム
 ご担当者様
 
 突然のご連絡にて失礼いたします。
-Shopify公認アプリ『AdFeed Clean: Google Shopping』を開発・運営しております、[お名前]と申します。
+Shopify公認アプリ『AdFeed Clean: Google Shopping』を開発・運営しております、Studio Nexus Opsと申します。
 
 「非分業体制」で戦略からGoogleショッピング・P-MAXの広告運用、商品データフィード改善まで一気通貫で伴走されている貴社の支援スタイルを拝見し、コンサルタント様の運用工数を削減できるツールとしてご案内いたしました。
 
@@ -103,9 +103,9 @@ Shopify公認アプリ『AdFeed Clean: Google Shopping』を開発・運営し�
 https://apps.shopify.com/adfeed-clean-google-shopping
 
 --------------------------------------------------
-[お名前]
+Studio Nexus Ops
 AdFeed Clean 開発・運営チーム
-[メールアドレス / 連絡先]
+studio.nexus.ops@gmail.com
 --------------------------------------------------
 ```
 
@@ -126,7 +126,7 @@ AdFeed Clean 開発・運営チーム
 パートナーアライアンス / EC支援ご担当者様
 
 突然のご連絡にて失礼いたします。
-Shopify公認アプリ『AdFeed Clean: Google Shopping』を開発・運営しております、[お名前]と申します。
+Shopify公認アプリ『AdFeed Clean: Google Shopping』を開発・運営しております、Studio Nexus Opsと申します。
 
 横浜・ロサンゼルスの2拠点でShopify Plus構築および越境EC（Cross Border）支援を牽引されている貴社の実績、また自社アプリ開発にも注力されている取り組みを拝見し、ご連絡差し上げました。
 
@@ -144,9 +144,9 @@ Shopify公認アプリ『AdFeed Clean: Google Shopping』を開発・運営し�
 https://apps.shopify.com/adfeed-clean-google-shopping
 
 --------------------------------------------------
-[お名前]
+Studio Nexus Ops
 AdFeed Clean 開発・運営チーム
-[メールアドレス / 連絡先]
+studio.nexus.ops@gmail.com
 --------------------------------------------------
 ```
 
@@ -167,7 +167,7 @@ AdFeed Clean 開発・運営チーム
 パートナーアライアンス / EC運営・マーケティングご担当者様
 
 突然のご連絡にて失礼いたします。
-Shopify公認アプリ『AdFeed Clean: Google Shopping』を開発・運営しております、[お名前]と申します。
+Shopify公認アプリ『AdFeed Clean: Google Shopping』を開発・運営しております、Studio Nexus Opsと申します。
 
 Shopifyのサイト構築から日々の運営代行、Googleショッピング・P-MAXを含む広告運用まで一気通貫で支援されている貴社の取り組みを拝見し、現場の制作・運用負荷を軽減できるツールとしてご連絡いたしました。
 
@@ -189,9 +189,9 @@ Shopifyのサイト構築から日々の運営代行、Googleショッピング�
 https://apps.shopify.com/adfeed-clean-google-shopping
 
 --------------------------------------------------
-[お名前]
+Studio Nexus Ops
 AdFeed Clean 開発・運営チーム
-[メールアドレス / 連絡先]
+studio.nexus.ops@gmail.com
 --------------------------------------------------
 ```
 
@@ -230,7 +230,7 @@ We're rolling out complimentary agency test sandboxes with direct onboarding sup
 
 Best regards,
 
-[Your Name]
+Studio Nexus Ops
 Founder, AdFeed Clean
 https://apps.shopify.com/adfeed-clean-google-shopping
 ```
@@ -266,7 +266,7 @@ Would your eCommerce PPC team be open to a 3-minute demo video or a complimentar
 
 Best regards,
 
-[Your Name]
+Studio Nexus Ops
 Founder, AdFeed Clean
 https://apps.shopify.com/adfeed-clean-google-shopping
 ```
@@ -300,7 +300,7 @@ We're offering complimentary agency test sandboxes and direct onboarding support
 
 Best regards,
 
-[Your Name]
+Studio Nexus Ops
 Founder, AdFeed Clean
 https://apps.shopify.com/adfeed-clean-google-shopping
 ```
@@ -336,7 +336,7 @@ Happy to share a 3-minute walkthrough video or set up a complimentary agency san
 
 Best regards,
 
-[Your Name]
+Studio Nexus Ops
 Founder, AdFeed Clean
 https://apps.shopify.com/adfeed-clean-google-shopping
 ```
