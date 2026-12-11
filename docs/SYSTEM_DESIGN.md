@@ -1475,11 +1475,22 @@ npx wrangler deploy
 | **推論タイムアウト（HTTP 500）** | RunPod Serverless GPUのコールドスタート遅延 | `runpod_client.ts` のタイムアウト確認、およびRunPodコンソールでEndpoint `cho9rydg8gsc9w` の稼働状況を確認。 |
 | **バリアント画像がズレた** | マーチャントによるShopify側での画像手動削除 | ダッシュボード Zone 2 Step 3 (Safety Net) の「`⏮️ Revert to Previous Snapshot`」ボタンを実行し、R2バックアップから安全に復元。 |
 
+### 6.5 運用監視・ライフサイクルリアルタイム通知 (Admin Funnel Monitor & Alerts)
+- **リアルタイム通知 (`cloudflare_worker/src/notify.ts`)**:
+  - Workersシークレット `ADMIN_ALERT_WEBHOOK_URL`（Slack / Discord Incoming Webhook URL）を設定すると、新規インストール（`APP_INSTALLED`）、14日トライアル開始（`BILLING_TRIAL_STARTED`）、有料課金開始（`BILLING_ACTIVATED`）、課金承認拒否（`BILLING_DECLINED`）、アンインストール（`APP_UNINSTALLED`）時に `ctx.waitUntil` で非同期通知を送信。
+  - HTTPS強制・プライベートIP遮断（SSRF防御）・5秒タイムアウト・例外完全吸収のFail-Safe設計で、本体処理へ一切のレイテンシや障害波及を与えない。
+- **マルチテナントファネル集計API (`GET /api/admin/tenants`) & CLI (`scripts/check_tenants.py`)**:
+  - `X-Admin-Secret`（`ADMIN_API_SECRET`）による厳格な管理者認証（未認証は `403 ADMIN_UNAUTHORIZED`）。
+  - R2配下の全店舗 `billing.json` / `auth.json`（`accessToken` 等の秘密情報は一切読み取り・出力しない）を集計し、60日キルスイッチ進捗（目標20インストール・有料転換数）および要フォロー店舗を一覧出力する。
+
 ---
 
 ## 付録：主要ソースコード配置マップ
 
-- [cloudflare_worker/src/index.ts](file:///Users/yusuke/antigravity/Micro-SaaS/cloudflare_worker/src/index.ts): APIゲートウェイ、テナント分離、HMAC/SSRFセキュリティガード、5件無料枠＆課金制御、Webhookハンドラ、`/privacy`・`/terms`・`/assets/` ルーティング
+- [cloudflare_worker/src/index.ts](file:///Users/yusuke/antigravity/Micro-SaaS/cloudflare_worker/src/index.ts): APIゲートウェイ、テナント分離、HMAC/SSRFセキュリティガード、5件無料枠＆課金制御、Webhookハンドラ、`/api/admin/tenants` 運用監視API、`/privacy`・`/terms`・`/assets/` ルーティング
+- [cloudflare_worker/src/notify.ts](file:///Users/yusuke/antigravity/Micro-SaaS/cloudflare_worker/src/notify.ts): Slack/Discord対応 Fail-Safe 管理者ライフサイクル通知ディスパッチャ（SSRF防御付き）
+- [scripts/check_tenants.py](file:///Users/yusuke/antigravity/Micro-SaaS/scripts/check_tenants.py): 60日キルスイッチ進捗＆要フォロー店舗を1コマンドで確認する管理者CLI
+- [tests/test_admin_monitoring_and_alerts.py](file:///Users/yusuke/antigravity/Micro-SaaS/tests/test_admin_monitoring_and_alerts.py): 管理者監視API・通知SSRF防御・秘密情報非漏洩検証テストスイート
 - [cloudflare_worker/src/legal.ts](file:///Users/yusuke/antigravity/Micro-SaaS/cloudflare_worker/src/legal.ts): Polaris準拠のプライバシーポリシー＆利用規約HTMLレンダラー（日英バイリンガル切り替え対応）
 - [cloudflare_worker/src/assets.ts](file:///Users/yusuke/antigravity/Micro-SaaS/cloudflare_worker/src/assets.ts): アプリアイコンおよびプロモーションバナーの高解像度ベクターSVGアセットモジュール
 - [cloudflare_worker/src/shopify.ts](file:///Users/yusuke/antigravity/Micro-SaaS/cloudflare_worker/src/shopify.ts): Shopify GraphQL連携、バリアント保護、メタフィールド更新、Billing API（`appSubscriptionCreate`）

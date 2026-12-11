@@ -339,6 +339,60 @@ export interface Env {
   SHOPIFY_API_KEY?: string;
   SHOPIFY_API_SECRET?: string;
   APP_URL?: string;
+  // Optional Admin Lifecycle Alert Webhook (Slack / Discord Incoming Webhook URL)
+  ADMIN_ALERT_WEBHOOK_URL?: string;
+}
+
+export type AdminAlertEventType =
+  | "APP_INSTALLED"
+  | "BILLING_TRIAL_STARTED"
+  | "BILLING_ACTIVATED"
+  | "BILLING_DECLINED"
+  | "APP_UNINSTALLED";
+
+export interface AdminTenantSummary {
+  shop: string;
+  installed: boolean;
+  installedAt: string | null;
+  uninstalledAt: string | null;
+  firstInstalledAt: string | null;
+  planStatus: TenantBillingState["planStatus"];
+  canaryUsedCount: number;
+  canaryLimit: number;
+  trialUsedCount: number;
+  trialLimit: number;
+  monthlyUsageCount: number;
+  monthlyIncludedCount: number;
+  autoSyncEnabled: boolean;
+  circuitBreakerTripped: boolean;
+  hasEverSubscribed: boolean;
+  activatedAt: string | null;
+  updatedAtMs: number | null;
+  needsFollowUp: boolean;
+  followUpReason: string | null;
+}
+
+export interface AdminTenantsResponse {
+  success: boolean;
+  generatedAt: string;
+  environment: string;
+  summary: {
+    totalTenants: number;
+    activeInstalled: number;
+    uninstalled: number;
+    byPlanStatus: Record<string, number>;
+    totalCanaryImagesUsed: number;
+    totalTrialImagesUsed: number;
+    totalMonthlyImagesUsed: number;
+    killSwitch60d: {
+      installTarget: number;
+      currentInstalls: number;
+      installProgressPct: number;
+      paidOrActiveCount: number;
+      trialActiveCount: number;
+    };
+  };
+  tenants: AdminTenantSummary[];
 }
 
 export interface ShopifyGraphQLResponse<T = Record<string, unknown>> {
