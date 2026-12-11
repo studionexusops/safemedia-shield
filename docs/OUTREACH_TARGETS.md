@@ -61,7 +61,7 @@ Best regards,
 
 [Your Name]
 Founder, AdFeed Clean
-[SHOPIFY_APP_STORE_URL]
+https://apps.shopify.com/adfeed-clean-google-shopping
 ```
 
 ---

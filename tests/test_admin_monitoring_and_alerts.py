@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import io
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -30,6 +31,9 @@ import check_tenants  # noqa: E402
 
 class TestAdminMonitoringAndAlerts(unittest.TestCase):
     def _run_node_test(self, entry_rel: str, script_body: str) -> dict:
+        if not shutil.which("node") or not ESBUILD_BIN.exists():
+            self.skipTest("node or esbuild binary not available in PATH")
+
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)
             bundle_path = tmp / "bundle.mjs"

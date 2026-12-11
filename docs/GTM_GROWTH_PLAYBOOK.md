@@ -52,7 +52,7 @@
 
 ## 4. 実践用メッセージ・アプローチテンプレート集
 
-> **公開URL差し替え箇所**: `[SHOPIFY_APP_STORE_URL]` を公開確定後のURLへ一括置換して使用してください。
+> **公開URL（確定済）**: `https://apps.shopify.com/adfeed-clean-google-shopping`（すべてのテンプレートに反映済み）
 
 ### テンプレート A: Shopify Community / Reddit で困っている人への返信（英語）
 **目的**: 売り込み感を消し、専門家としての具体的な解決手順（XML補助フィード方式）を提示しながらアプリを案内する。
@@ -72,7 +72,7 @@ We actually just launched a Shopify app called "AdFeed Clean: Google Shopping" b
 - Generates a ready-to-paste GMC Supplemental XML feed URL (covering all variants) + stores clean URLs in a private metafield (`safemedia.clean_ad_image_url`).
 - 100% non-destructive (never touches storefront images or variant links, with 1-click snapshot rollback).
 
-It includes 5 free preview tests + a 14-day free trial (up to 50 images) if you want to test it on your disapproved items risk-free: [SHOPIFY_APP_STORE_URL]
+It includes 5 free preview tests + a 14-day free trial (up to 50 images) if you want to test it on your disapproved items risk-free: https://apps.shopify.com/adfeed-clean-google-shopping
 
 Happy to help walk you through connecting the supplemental feed in GMC if needed!
 ```
@@ -107,7 +107,7 @@ Shopify公認アプリ『AdFeed Clean: Google Shopping』は、このジレン�
 現在、Shopify App Storeにて「5商品の無料テスト枠」および「14日間の無料トライアル（最大50枚）」をご提供しております（本契約も月額$65・月500枚内包で安心してご利用いただけます）。
 
 ▼ Shopify App Store アプリ詳細ページ
-[SHOPIFY_APP_STORE_URL]
+https://apps.shopify.com/adfeed-clean-google-shopping
 
 もしよろしければ、Google Merchant Centerの補助フィード設定まで無料（オンライン15分程度）で並走サポートさせていただきます。
 貴社の広告配信の安定化と売上拡大にお役立ていただければ幸いです。
@@ -149,7 +149,7 @@ Shopify公認アプリ『AdFeed Clean: Google Shopping』を開発・運営し�
 もしご興味をお持ちいただけましたら、代理店様向けの検証用テスト枠や、実際の挙動デモ（15分程度）のご案内をさせていただければ幸いです。
 
 ▼ Shopify App Store アプリ詳細ページ
-[SHOPIFY_APP_STORE_URL]
+https://apps.shopify.com/adfeed-clean-google-shopping
 
 --------------------------------------------------
 AdFeed Clean アライアンス担当
@@ -187,7 +187,7 @@ Best regards,
 
 [Your Name]
 Founder, AdFeed Clean
-[SHOPIFY_APP_STORE_URL]
+https://apps.shopify.com/adfeed-clean-google-shopping
 ```
 
 ---
@@ -215,7 +215,7 @@ So glad to hear AdFeed Clean got your promotional overlay issues sorted out smoo
 
 Since we just launched on the Shopify App Store, early reviews make a huge difference in helping other merchants find us. If you have 30 seconds, would you mind leaving a quick honest review about your experience?
 
-👉 Leave a review here: [SHOPIFY_APP_STORE_URL]#modal-show=WriteReviewModal
+👉 Leave a review here: https://apps.shopify.com/adfeed-clean-google-shopping#modal-show=WriteReviewModal
 
 Even 1-2 sentences about how it helped with Google Merchant Center or saved your team time would mean the world to us.
 
@@ -235,7 +235,7 @@ AdFeed Cleanをご利用いただきありがとうございます！
 公開したばかりのアプリのため、もしよろしければ30秒ほどお時間をいただき、Shopify App Storeに率直なご感想（1〜2行でも構いません）をレビューとしてご投稿いただけないでしょうか？
 
 ▼ レビュー投稿ページ
-[SHOPIFY_APP_STORE_URL]#modal-show=WriteReviewModal
+https://apps.shopify.com/adfeed-clean-google-shopping#modal-show=WriteReviewModal
 
 初期ユーザー様からの温かいお声が、今後の機能改善および開発チームの最大の励みになります。
 引き続き何かお困りのことがあればいつでもお気軽にご返信ください！
