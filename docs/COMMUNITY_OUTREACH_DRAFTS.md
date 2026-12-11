@@ -27,7 +27,7 @@
    - 必ず「まず無料・手動でできる対処法（GMC Automatic Image Improvements や追加画像スロットへの移動、補助フィードの仕組み）」を丁寧に説明し、最後に *「Full disclosure: I built a Shopify app for this...」* と正直に添える。Redditでは開発者本人の誠実な開示が最も好感を持たれます。
 2. **1日2〜3件・文面を必ず少しカスタマイズ**:
    - 相手の商品名・状況（ドロップシッピングなのか、セール帯なのか、カスタム名入れ商品なのか）に冒頭1行で触れる。
-3. **リンクは公開URL確定後に `[SHOPIFY_APP_STORE_URL]` を差し替え**。
+3. **リンクは確定済みの公開URL（`https://apps.shopify.com/adfeed-clean-google-shopping`）をそのまま使用**。
 
 ---
 
@@ -46,7 +46,7 @@ Here are the 3 practical ways people fix this:
 
 Full disclosure: I actually built a Shopify app (**AdFeed Clean: Google Shopping**) to automate option #3 because doing it manually in Photoshop was a nightmare. Whenever you upload/update a product, AI strips only the promo badges/text in ~5s (keeping your storefront 100% untouched) and generates a ready-to-paste GMC Supplemental XML feed URL covering all variants.
 
-There are 5 free preview tests + a 14-day trial if you want to see how it handles your flagged SKUs: [SHOPIFY_APP_STORE_URL]
+There are 5 free preview tests + a 14-day trial if you want to see how it handles your flagged SKUs: https://apps.shopify.com/adfeed-clean-google-shopping
 
 Once the clean URLs sync in GMC (usually 24-48h), hit *Request Review* under Diagnostics and they should clear right up!
 ```
@@ -65,7 +65,7 @@ Two things to keep in mind for Shopify:
 
 Full disclosure: I built a Shopify app called **AdFeed Clean: Google Shopping** specifically for this workflow. Instead of overwriting your Shopify store media (or breaking variant image links), it runs AI inpainting in the background across all variants to remove watermarks/badges/text and outputs an auto-updating GMC Supplemental XML feed URL you just paste into Merchant Center once. It also keeps 1-click snapshots so nothing can ever break your store.
 
-You can test it on 5 products for free (plus a 14-day trial) to see if it cleans your supplier watermarks cleanly: [SHOPIFY_APP_STORE_URL]
+You can test it on 5 products for free (plus a 14-day trial) to see if it cleans your supplier watermarks cleanly: https://apps.shopify.com/adfeed-clean-google-shopping
 ```
 
 ---
@@ -80,7 +80,7 @@ To reliably clear the disapproval without gutting your storefront photos, you'll
 
 Full disclosure: I'm the developer of **AdFeed Clean: Google Shopping** on the Shopify App Store. We built an AI pipeline (Florence-2 + LaMa inpainting) that specifically targets promotional overlays, ribbons, and text badges while preserving the product itself—then serves those clean images through a ready-to-use GMC Supplemental XML feed URL (100% non-destructive to your storefront and variant links).
 
-Happy to let you test 5 of your stubborn SKUs for free right inside the app (no credit card needed for the canary test): [SHOPIFY_APP_STORE_URL]. After connecting the supplemental XML feed in GMC, trigger a manual Fetch and click *Request Review*.
+Happy to let you test 5 of your stubborn SKUs for free right inside the app (no credit card needed for the canary test): https://apps.shopify.com/adfeed-clean-google-shopping. After connecting the supplemental XML feed in GMC, trigger a manual Fetch and click *Request Review*.
 ```
 
 ---
@@ -97,7 +97,7 @@ The standard way agencies handle this without paying for heavy enterprise feed t
 
 Full disclosure: I built **AdFeed Clean: Google Shopping** to automate both halves of this—AI automatically generates the clean ad-only image for every variant whenever you update a product, stores it in a metafield, and hosts the live GMC Supplemental XML feed URL for you to paste into Merchant Center in ~3 minutes.
 
-It has 5 free preview tests + a 14-day free trial if you want to give it a spin: [SHOPIFY_APP_STORE_URL]
+It has 5 free preview tests + a 14-day free trial if you want to give it a spin: https://apps.shopify.com/adfeed-clean-google-shopping
 ```
 
 ---
@@ -115,5 +115,5 @@ Shopify標準の「Google & YouTube」チャネルだと自社ストア用とGoo
 （※宣伝恐縮ですが）この作業を手作業ゼロで自動化するShopify公認アプリ「AdFeed Clean: Google Shopping」を開発・公開しました。商品を登録すると裏側のAIが約5秒でセール帯・文字だけを消去し、GMCに貼るだけのXML補助フィードを自動生成します（自社ストア画像・バリアント紐付けは一切変更しません）。
 
 5商品の無料プレビュー枠＋14日間無料トライアルがありますので、審査落ち商品でお試しいただければ幸いです！
-[SHOPIFY_APP_STORE_URL]
+https://apps.shopify.com/adfeed-clean-google-shopping
 ```
