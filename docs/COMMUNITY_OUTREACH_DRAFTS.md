@@ -117,3 +117,24 @@ Shopify標準の「Google & YouTube」チャネルだと自社ストア用とGoo
 5商品の無料プレビュー枠＋14日間無料トライアルがありますので、審査落ち商品でお試しいただければ幸いです！
 https://apps.shopify.com/adfeed-clean-google-shopping
 ```
+
+---
+
+## 4. リモート自動巡回＆Discord通知セットアップ（GitHub Actions）
+
+PCを閉じていても、毎朝 **09:00 JST** に GitHub Actions（[community_sniping.yml](file:///Users/yusuke/antigravity/Micro-SaaS/.github/workflows/community_sniping.yml) + [snipe_community.py](file:///Users/yusuke/antigravity/Micro-SaaS/scripts/snipe_community.py)）が新着スレッドを自動収集し、個別カスタム返信ドラフトをDiscordへ通知します。
+
+### 設定手順（所要5分）
+
+1. **Google Alerts の RSS URL を作成（推奨・ブロック回避）**:
+   * [Google Alerts](https://www.google.com/alerts) を開き、以下のクエリでアラートを作成（オプションを表示 ➔ 配信先を **「RSSフィード」** に変更）：
+     * `"promotional overlay" "merchant center"`
+     * `"promotional overlay on image" shopify`
+     * `"プロモーション用のオーバーレイ" "Merchant Center"`
+   * 作成後、RSSアイコンを右クリックしてリンクURLをコピー。
+2. **GitHub リポジトリの Secrets に登録**（GitHub ➔ `Settings` ➔ `Secrets and variables` ➔ `Actions`）：
+   * `DISCORD_ALERT_WEBHOOK_URL` *(必須)*: Discord の Webhook URL
+   * `GOOGLE_ALERTS_RSS_URLS` *(推奨)*: コピーした Google Alerts RSS URL（複数ある場合は改行またはカンマ区切り）
+   * `GEMINI_API_KEY` *(任意・推奨)*: Google AI Studio の Gemini API キー（未設定時は組み込みテンプレートに自動フォールバック）
+3. **手動テスト実行**:
+   * GitHub の **Actions** タブ ➔ **Remote Community Sniping** ➔ **Run workflow** で即時テスト可能（`dry_run: true` で通知なしテストも可）。
