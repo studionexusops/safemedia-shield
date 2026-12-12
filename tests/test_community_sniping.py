@@ -63,6 +63,13 @@ class TestCommunitySniping(unittest.TestCase):
         self.assertGreaterEqual(first.relevance_score, 8)
         self.assertEqual(threads[1].relevance_score, 0)
 
+        # Reddit threads MUST strictly exclude app URLs and self-promotion
+        reddit_draft, reddit_gen = snipe_community.generate_reply_with_gemini(first, api_key="")
+        self.assertEqual(reddit_gen, "template-fallback")
+        self.assertFalse(snipe_community.contains_promo_leak(reddit_draft))
+        self.assertNotIn(snipe_community.APP_STORE_URL, reddit_draft)
+        self.assertIn("Supplemental", reddit_draft)
+
     def test_rss2_parse_and_fallback_draft(self) -> None:
         threads = snipe_community.parse_feed_xml(SAMPLE_RSS_2, "https://community.shopify.com/rss")
         self.assertEqual(len(threads), 1)

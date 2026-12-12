@@ -280,11 +280,62 @@ def fetch_feed(url: str, timeout_sec: int = 12) -> str | None:
         return None
 
 
+def is_no_promo_platform(thread: CommunityThread) -> bool:
+    """Reddit strictly bans self-promotion links/pitches in comments; enforce 100% pure technical help."""
+    return thread.platform == "Reddit"
+
+
+def contains_promo_leak(text: str) -> bool:
+    lower = text.lower()
+    return (
+        "apps.shopify.com" in lower
+        or "adfeed clean" in lower
+        or "full disclosure" in lower
+        or "free trial" in lower
+    )
+
+
 def fallback_reply_draft(thread: CommunityThread) -> str:
     """Deterministic, high-quality reply template fallback if Gemini API is unavailable."""
     combined = f"{thread.title} {thread.snippet}".lower()
+    is_ja = any(ord(c) > 0x3000 for c in thread.title + thread.snippet)
 
-    if any(ord(c) > 0x3000 for c in thread.title + thread.snippet):
+    if is_no_promo_platform(thread):
+        if is_ja:
+            return (
+                "Google Merchant Centerの「プロモーション用のオーバーレイ」不承認は、メイン画像（およびカルーセルに出る追加画像）に"
+                "文字・セール帯・透かしが入っていると高確率で発生します。\n\n"
+                "ストアフロントの装飾を残したまま審査を通す実務的な手順は以下の通りです：\n"
+                "1. まずGMCの「商品 ＞ 自動改善（Automatic image improvements）」をONにして、軽微なオーバーレイが自動除去されるか確認。\n"
+                "2. 根本対策としては、元画像をクリーンなままにし、セール帯はテーマ側のHTML/CSSで重ねて表示する。\n"
+                "3. 既存SKUが多くストア画像を変えたくない場合は、GMCの「設定 ＞ データソース ＞ 補助ソース（Supplemental sources）」に"
+                "`shopify_US_{productId}_{variantId}` 形式でクリーン画像URLを登録し、`g:image_link` だけを上書きする。\n\n"
+                "反映後（24〜48時間）に「診断」タブから審査リクエストを送ると解消しやすいです。"
+            )
+        if "supplier" in combined or "watermark" in combined or "dropship" in combined:
+            return (
+                "Supplier watermarks and baked-in text are one of the most common triggers for GMC image disapprovals—and "
+                "remember Google checks **both** your main product image and **variant-specific images**, so even one "
+                "watermarked variant photo will keep the item disapproved.\n\n"
+                "Since Shopify's built-in Google & YouTube app only pushes your primary Shopify media slot, the cleanest way "
+                "to override images at scale without breaking your storefront or variant links is connecting a **GMC Supplemental "
+                "Feed** (*Settings -> Data sources -> Supplemental sources*) mapped to `shopify_US_{productId}_{variantId}` so "
+                "Google overrides only `g:image_link` with clean, watermark-free versions. Once synced, trigger a manual Fetch "
+                "and click *Request Review* under Diagnostics."
+            )
+        return (
+            "Google strictly forbids promo badges, discount text, or watermarks on the primary `image_link` in Merchant Center, "
+            "even though removing them from your Shopify storefront hurts conversion rate.\n\n"
+            "Here are the 3 practical ways to fix this without ruining your storefront UX:\n"
+            "1. **Quick free check**: In GMC, go to *Products > Automations* and turn on **Automatic image improvements**.\n"
+            "2. **Theme CSS instead of baked-in images**: Keep your raw Shopify photo clean and render sale badges via theme HTML/CSS.\n"
+            "3. **GMC Supplemental Feed (if you want to keep store images as-is)**: Host clean versions separately and plug a "
+            "**Supplemental Source (XML/TSV)** into GMC (*Settings -> Data sources -> Supplemental sources*) mapped to "
+            "`shopify_US_{productId}_{variantId}` so Google overrides *only* `g:image_link` for Shopping ads.\n\n"
+            "Once synced (24-48h), hit *Request Review* under Diagnostics."
+        )
+
+    if is_ja:
         return (
             "Google Merchant Centerの「プロモーション用のオーバーレイ」不承認、厄介ですよね。\n"
             "Shopify標準の「Google & YouTube」チャネルだと自社用と広告用で別画像を指定できないため、"
@@ -339,13 +390,30 @@ def generate_reply_with_gemini(
 ) -> tuple[str, str]:
     """
     Calls Gemini API to generate a natural, helpful, non-spammy reply draft tailored to the thread.
-    Returns (draft_text, generator_label). Falls back safely on any error.
+    Enforces strict zero-promotion mode on Reddit. Falls back safely on any error.
     """
     if not api_key:
         return fallback_reply_draft(thread), "template-fallback"
 
+    no_promo = is_no_promo_platform(thread)
     endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent"
-    prompt = f"""You are a helpful Shopify & Google Shopping specialist.
+
+    if no_promo:
+        prompt = f"""You are a helpful Shopify & Google Shopping specialist.
+Write a short, genuine, purely technical community reply to the following Reddit post.
+
+CRITICAL COMPLIANCE RULES (Reddit strictly bans self-promotion):
+1. Match the language of the post (English if English, Japanese if Japanese).
+2. STRICTLY NO self-promotion, NO app names, NO URLs, NO links, NO "I built...", and NO mention of free trials.
+3. Give concrete, honest technical help (explaining why GMC flags promotional overlays/watermarks, checking variant-specific images, theme CSS overlays vs baked-in badges, GMC Automatic image improvements, or using a GMC Supplemental Feed mapped to `shopify_US_{{productId}}_{{variantId}}`).
+4. Keep it concise (under 160 words), helpful, and human.
+
+Platform: {thread.platform}
+Post Title: {thread.title}
+Post Snippet: {thread.snippet}
+"""
+    else:
+        prompt = f"""You are a helpful Shopify & Google Shopping specialist.
 Write a short, genuine, non-spammy community reply to the following merchant post.
 
 Rules:
@@ -380,6 +448,9 @@ Post Snippet: {thread.snippet}
                 parts = candidates[0].get("content", {}).get("parts", [])
                 text = "".join(str(p.get("text", "")) for p in parts).strip()
                 if text:
+                    if no_promo and contains_promo_leak(text):
+                        print("[WARN] Gemini output contained promo text on Reddit; enforcing safe fallback.", file=sys.stderr)
+                        return fallback_reply_draft(thread), "template-fallback-no-promo"
                     return text, f"gemini:{model}"
     except Exception as exc:
         print(f"[WARN] Gemini API fallback triggered ({exc})", file=sys.stderr)
@@ -418,8 +489,9 @@ def send_discord_notification(
 
     # Discord embed description limit is 4096 chars; keep draft safely bounded.
     bounded_draft = draft[:1800]
+    mode_badge = " 🛡️ `[Reddit安全モード: 宣伝・URLなし]`" if is_no_promo_platform(thread) else ""
     body = {
-        "content": f"🎯 **[{thread.platform}] 新着スナイピング候補 (Score: {thread.relevance_score})**",
+        "content": f"🎯 **[{thread.platform}] 新着スレッド候補 (Score: {thread.relevance_score})**{mode_badge}",
         "embeds": [
             {
                 "title": thread.title[:250],
