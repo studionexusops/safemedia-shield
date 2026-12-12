@@ -36,9 +36,16 @@
 
 ## 3. 3大獲得チャネルと行動計画
 
-### チャネル 1: コミュニティ・スナイピング（即効性 ★★★★★）
-「Google広告の画像審査に落ちて困っている」マーチャントが書き込むプラットフォームを監視・検索し、解決策として案内します。
-※シチュエーション別の最新スナイピング用ドラフト集は [COMMUNITY_OUTREACH_DRAFTS.md](file:///Users/yusuke/antigravity/Micro-SaaS/docs/COMMUNITY_OUTREACH_DRAFTS.md) を参照してください。
+### チャネル 1: コミュニティ支援 ＆ 合法プロモーション（Reddit対策済）
+* **Reddit (`r/shopify`, `r/googleads`, `r/PPC`) — 【宣伝・URL貼付は規約違反のため厳禁】**:
+  * これらのSubredditは自己宣伝（Self-Promotion）にZero Tolerance（即BAN）ポリシーを採用しています。
+  * **安全な立ち回り（プロフィール誘導型）**: コメント欄には **アプリ名・URL・無料トライアル案内を一切書かず、100%純粋な技術解決策（GMC補助フィードの仕組み等）のみ** を回答します。自分のRedditプロフィール欄（Bio）にのみアプリURLを記載し、興味を持った人がプロフィール経由で訪れるのを待ちます（相手から「どのツールを使えばいい？」と質問された場合のみ回答）。
+* **プロモーション許可コミュニティ & X (Twitter)**:
+  * **`r/ShopifyApps`**: Shopifyアプリ開発者向けの紹介投稿が許可されているコミュニティ（ルールに沿って紹介）。
+  * **X (Twitter)**: 検索から困っている投稿を見つけて誠実な解決策＋アプリ案内を返信可能。
+* **SEO記事 / YouTube（検索からの受け皿）**:
+  * *"How to fix GMC promotional overlay without removing Shopify sale badges"* 等の検索意図に対し、解説記事・3分デモ動画を公開してGoogle検索経由の自然流入を獲得します。
+※シチュエーション別の最新ドラフト集は [COMMUNITY_OUTREACH_DRAFTS.md](file:///Users/yusuke/antigravity/Micro-SaaS/docs/COMMUNITY_OUTREACH_DRAFTS.md) を参照してください。
 
 ### チャネル 2: Shopify制作会社・Google広告代理店パートナーシップ（レバレッジ ★★★★★）
 マーチャント1社ずつではなく、**「Eコマース顧客を10〜50社抱えるShopify専門制作会社・広告代理店」** にアプローチします（ターゲット一覧は [OUTREACH_TARGETS.md](file:///Users/yusuke/antigravity/Micro-SaaS/docs/OUTREACH_TARGETS.md)）。
@@ -54,8 +61,24 @@
 
 > **公開URL（確定済）**: `https://apps.shopify.com/adfeed-clean-google-shopping`（すべてのテンプレートに反映済み）
 
-### テンプレート A: Shopify Community / Reddit で困っている人への返信（英語）
-**目的**: 売り込み感を消し、専門家としての具体的な解決手順（XML補助フィード方式）を提示しながらアプリを案内する。
+### テンプレート A-1: Reddit (`r/shopify`, `r/googleads`, `r/PPC`) 用（宣伝・URL一切なし / 規約完全準拠）
+**目的**: BANリスクをゼロにし、純粋な専門家としてカルマと信頼を獲得する（アプリURLはRedditプロフィールBioにのみ記載）。
+
+```text
+This is one of the most frustrating catch-22s on Shopify + Google Shopping. Google's crawler strictly forbids any promo text, discount ribbons, or "Free Shipping" badges on the primary `image_link`, while removing them from your storefront usually hurts conversion rate.
+
+Here are the 3 practical ways to fix this without ruining your storefront UX:
+1. **Quick free check**: In GMC, go to *Products > Automations* and turn on **Automatic image improvements**. Google tries to auto-crop/erase small overlays, though it often misses larger badges.
+2. **Theme CSS instead of baked-in images**: Keep your raw Shopify product image completely clean, and render sale badges dynamically via theme HTML/CSS overlays.
+3. **GMC Supplemental Feed (if you have many SKUs & want to keep images as-is)**: Keep your promo photos untouched on Shopify, host clean versions separately, and plug a **Supplemental Source (XML/TSV)** into GMC (*Settings -> Data sources -> Supplemental sources*) mapped to `shopify_US_{productId}_{variantId}` so Google overrides *only* `g:image_link` for Shopping ads.
+
+Once the clean URLs sync in GMC (usually 24-48h), hit *Request Review* under Diagnostics and they should clear right up.
+```
+
+---
+
+### テンプレート A-2: X (Twitter) 等・宣伝が許可された場での返信（英語）
+**目的**: 売り込み感を消し、専門家としての解決策と誠実な開示（Full disclosure）を添えてアプリを案内する。
 
 ```text
 Hey there! I saw you're dealing with the Google Merchant Center "Promotional overlay on image" disapproval.
