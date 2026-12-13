@@ -86,7 +86,36 @@ Google Merchant Centerの「プロモーション用のオーバーレイ（画�
 （※開発者開示）この作業を全自動化するShopify公認アプリ「AdFeed Clean: Google Shopping」を公開しました。AIが約5秒でセール帯・文字だけを消去し、GMC用XML補助フィードを自動生成します（ストア画像は100%不変）。5商品無料テスト＋14日トライアル付き: https://apps.shopify.com/adfeed-clean-google-shopping
 ```
 
-### パターンS1：`r/ShopifyApps` 向け紹介投稿（英語）
+### パターンX3：X (Twitter) 固定ツイート用（280文字以内 / `assets/x_pinned_before_after.png` 添付用）
+
+**英語（グローバル向け・推奨 / 264文字）:**
+```text
+Keep sale badges on Shopify AND pass Google Shopping. 🛑
+
+AdFeed Clean's AI cleans promo overlays for your GMC XML feed in ~5s—storefront stays 100% untouched.
+
+✅ Variant-safe & 1-click rollback
+✅ 5 free tests + 14-day trial
+
+👉 https://apps.shopify.com/adfeed-clean-google-shopping
+#Shopify
+```
+
+**日本語（268文字）:**
+```text
+自社ストアのSALE帯を残したまま、Googleショッピングの審査落ちを自動回避。
+
+『AdFeed Clean』はAIが約5秒で広告用クリーン画像＆GMC用XML補助フィードを自動生成（ストア画像は完全不変）。
+
+✅ バリアント保護＆1クリック復元
+✅ 5件無料＋14日トライアル
+
+👉 https://apps.shopify.com/adfeed-clean-google-shopping
+```
+
+---
+
+### パターンS1：`r/ShopifyApps` 向け紹介投稿（公式テンプレート完全準拠）
 ```text
 Title: Built a Dual-Feed Shopify app to fix Google Merchant Center "Promotional overlay" disapprovals without touching storefront sale badges
 
