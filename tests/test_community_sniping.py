@@ -95,6 +95,35 @@ class TestCommunitySniping(unittest.TestCase):
             snipe_community.save_seen_hashes(cache_path, ["hash1", "hash2"])
             self.assertEqual(snipe_community.load_seen_hashes(cache_path), ["hash1", "hash2"])
 
+    def test_x_twitter_280_weight_limit(self) -> None:
+        en_thread = snipe_community.CommunityThread(
+            url="https://x.com/merchant/status/123",
+            url_hash="abc123",
+            title="Google Merchant Center disapproved my Shopify images for promotional overlay",
+            snippet="Can't remove sale badges without hurting conversion.",
+            published="2026-12-13T00:00:00Z",
+            source_feed="https://www.google.com/alerts/feeds/x",
+            relevance_score=10,
+            platform="X (Twitter)",
+        )
+        en_draft, _ = snipe_community.generate_reply_with_gemini(en_thread, api_key="")
+        self.assertLessEqual(snipe_community.compute_x_weight(en_draft), 280)
+        self.assertIn(snipe_community.APP_STORE_URL, en_draft)
+
+        ja_thread = snipe_community.CommunityThread(
+            url="https://x.com/jp_shop/status/456",
+            url_hash="def456",
+            title="Merchant Centerの画像不承認がプロモーションオーバーレイで出た",
+            snippet="Shopifyのセール帯を外したくない。",
+            published="2026-12-13T00:00:00Z",
+            source_feed="https://www.google.com/alerts/feeds/x",
+            relevance_score=10,
+            platform="X (Twitter)",
+        )
+        ja_draft, _ = snipe_community.generate_reply_with_gemini(ja_thread, api_key="")
+        self.assertLessEqual(snipe_community.compute_x_weight(ja_draft), 280)
+        self.assertIn(snipe_community.APP_STORE_URL, ja_draft)
+
 
 if __name__ == "__main__":
     unittest.main()

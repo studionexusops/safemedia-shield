@@ -285,6 +285,12 @@ def is_no_promo_platform(thread: CommunityThread) -> bool:
     return thread.platform == "Reddit"
 
 
+def compute_x_weight(text: str) -> int:
+    """Computes X (Twitter) weighted character count (URLs=23, wide chars=2, ASCII=1)."""
+    normalized = re.sub(r"https?://\S+", "X" * 23, text)
+    return sum(2 if ord(ch) > 0x10FF else 1 for ch in normalized)
+
+
 def contains_promo_leak(text: str) -> bool:
     lower = text.lower()
     return (
@@ -333,6 +339,19 @@ def fallback_reply_draft(thread: CommunityThread) -> str:
             "**Supplemental Source (XML/TSV)** into GMC (*Settings -> Data sources -> Supplemental sources*) mapped to "
             "`shopify_US_{productId}_{variantId}` so Google overrides *only* `g:image_link` for Shopping ads.\n\n"
             "Once synced (24-48h), hit *Request Review* under Diagnostics."
+        )
+
+    if thread.platform == "X (Twitter)":
+        if is_ja:
+            return (
+                "GMCの画像不承認は、GMCの「補助ソース」にクリーン画像のXMLフィードを1回登録してg:image_linkだけ上書きするのが確実です。"
+                "（※開発者開示）AIで約5秒でセール帯を消去しXMLを自動生成するShopifyアプリ公開中（5件無料）:\n"
+                f"{APP_STORE_URL}"
+            )
+        return (
+            "You can fix GMC overlay disapprovals without touching your Shopify store images by using a GMC Supplemental XML feed for g:image_link.\n\n"
+            "Full disclosure: I built AdFeed Clean to automate this (~5s AI cleanup across all variants, 5 free tests): "
+            f"{APP_STORE_URL}"
         )
 
     if is_ja:
@@ -412,6 +431,19 @@ Platform: {thread.platform}
 Post Title: {thread.title}
 Post Snippet: {thread.snippet}
 """
+    elif thread.platform == "X (Twitter)":
+        prompt = f"""You are a helpful Shopify & Google Shopping specialist replying on X (Twitter).
+Write a helpful, non-spammy reply that STRICTLY FITS WITHIN 260 WEIGHTED CHARACTERS (including the URL, which counts as 23 chars; Japanese chars count as 2).
+
+Rules:
+1. Match the language of the post (English if English, Japanese if Japanese).
+2. Briefly explain using a GMC Supplemental XML feed to override only `g:image_link` without touching storefront images.
+3. Add a brief honest disclosure mentioning AdFeed Clean ({APP_STORE_URL}) with 5 free tests.
+4. Keep it ultra-concise so it posts cleanly on X free tier (under 260 weighted chars).
+
+Post Title: {thread.title}
+Post Snippet: {thread.snippet}
+"""
     else:
         prompt = f"""You are a helpful Shopify & Google Shopping specialist.
 Write a short, genuine, non-spammy community reply to the following merchant post.
@@ -451,6 +483,9 @@ Post Snippet: {thread.snippet}
                     if no_promo and contains_promo_leak(text):
                         print("[WARN] Gemini output contained promo text on Reddit; enforcing safe fallback.", file=sys.stderr)
                         return fallback_reply_draft(thread), "template-fallback-no-promo"
+                    if thread.platform == "X (Twitter)" and compute_x_weight(text) > 280:
+                        print("[WARN] Gemini output exceeded 280 X weighted chars; enforcing concise fallback.", file=sys.stderr)
+                        return fallback_reply_draft(thread), "template-fallback-x-limit"
                     return text, f"gemini:{model}"
     except Exception as exc:
         print(f"[WARN] Gemini API fallback triggered ({exc})", file=sys.stderr)
