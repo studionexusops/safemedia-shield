@@ -115,6 +115,108 @@ AdFeed Clean's AI cleans promo overlays for your GMC XML feed in ~5s—storefron
 
 ---
 
+### パターンX4：検索0件の日用「Tipsツイート」ストック（英語5本・日本語5本 / 280文字検証済）
+
+#### 英語 5本（グローバル向け）
+
+1. **5大NG要素の解説**:
+```text
+Why GMC flags "Promotional overlay":
+❌ "20% OFF" / "SALE" badges
+❌ "Free Shipping" ribbons
+❌ Watermarks / corner logos
+❌ "Buy Now" CTAs
+
+Keep store badges & send clean images via GMC XML: https://apps.shopify.com/adfeed-clean-google-shopping
+#Shopify #GoogleShopping
+```
+
+2. **バリアント画像の盲点**:
+```text
+Shopify + GMC tip: Fixing your main photo isn't enough if a variant image still has a watermark or text badge.
+
+Google checks variant `g:image_link` URLs too. Auto-clean all variants via XML feed: https://apps.shopify.com/adfeed-clean-google-shopping
+#Shopify #MerchantCenter
+```
+
+3. **Google自動画像改善の限界**:
+```text
+Turned on GMC "Automatic image improvements" and still getting disapproved?
+
+Google's tool often misses bold sale banners and ribbons. Use an automated Dual-Feed XML Supplemental Source instead: https://apps.shopify.com/adfeed-clean-google-shopping
+#GoogleAds #Shopify
+```
+
+4. **Shopify公式アプリの制約とXML補助フィード**:
+```text
+Shopify's native Google & YouTube app only pushes your primary storefront media—no custom clean-image metafield mapping.
+
+Solution: Plug an auto-updating XML Supplemental Feed into GMC in 3 mins: https://apps.shopify.com/adfeed-clean-google-shopping
+#Shopify
+```
+
+5. **CVR保護と審査通過の両立**:
+```text
+Removing sale badges from your Shopify store to pass Google Shopping hurts conversion rate.
+
+Keep high-converting badges on-site & auto-route AI-cleaned images to GMC in ~5s (1-click rollback): https://apps.shopify.com/adfeed-clean-google-shopping
+#eCommerce #Shopify
+```
+
+#### 日本語 5本（国内向け）
+
+1. **5大NG要素の解説**:
+```text
+Google Merchant Centerで「プロモーション用のオーバーレイ」不承認になる主な原因：
+❌ SALE / 20%OFF帯
+❌ 送料無料リボン
+❌ 仕入先の透かし・角ロゴ
+
+ストアの装飾は残したまま広告画像だけAI白抜き＋XML連携👇
+https://apps.shopify.com/adfeed-clean-google-shopping
+#Shopify #Googleショッピング
+```
+
+2. **バリアント画像の盲点**:
+```text
+【Shopify×Google広告の盲点】
+メイン画像を綺麗にしても、カラーやサイズ等の「バリアント画像」に1枚でも文字や透かしが残っているとGMCで不承認になります。
+
+全バリアント対応の自動クリーン化＆XML補助フィードはこちら👇
+https://apps.shopify.com/adfeed-clean-google-shopping
+#Shopify #EC運営
+```
+
+3. **Google自動画像改善の限界**:
+```text
+GMCの「自動画像改善」をONにしても不承認が消えない方へ。
+Google標準の自動除去は大きなSALE帯や枠線を取り切れないことが多いです。
+
+AIで約5秒の白抜き＋GMC補助XMLフィードで確実に対処できます（5件無料）👇
+https://apps.shopify.com/adfeed-clean-google-shopping
+#Shopify #Google広告
+```
+
+4. **Shopify公式アプリの制約とXML補助フィード**:
+```text
+Shopify標準の「Google & YouTube」アプリでは、自社ストア用とGoogle広告用で別の商品画像を指定できません。
+
+解決策：GMCの「補助ソース」にXMLフィードURLを1回貼るだけ（約3分）。自動生成はこちら👇
+https://apps.shopify.com/adfeed-clean-google-shopping
+#Shopify #Googleショッピング
+```
+
+5. **CVR保護と審査通過の両立**:
+```text
+「SALE帯を消すと自社ECの購入率が下がる、残すとGoogle広告が止まる」
+
+そのジレンマ、Dual-Feed（デュアルフィード）で解決できます。ストア画像は1pxも変えず広告用だけ自動クリーン化（1クリック復元付）👇
+https://apps.shopify.com/adfeed-clean-google-shopping
+#Shopify #D2C
+```
+
+---
+
 ### パターンS1：`r/ShopifyApps` 向け紹介投稿（公式テンプレート完全準拠）
 ```text
 Title: Built a Dual-Feed Shopify app to fix Google Merchant Center "Promotional overlay" disapprovals without touching storefront sale badges
