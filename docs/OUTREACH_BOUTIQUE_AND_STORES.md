@@ -141,11 +141,11 @@ studio.nexus.ops@gmail.com
 
 | No | ストア名 | エリア | URL | 送信先メール | 処理した実オーバーレイ要素 | ステータス | Gmail下書きID |
 | :-: | :--- | :-: | :--- | :--- | :--- | :-: | :--- |
-| **1** | **All Gadget World** | 英語圏 | https://allgadgetworld.com | `sales@allgadgetworld.com` | 商品写真中央 `"Zero tools required"` テキスト | 📝 下書き済 (2026-12-17) | `r3865603405388234466` |
-| **2** | **Genesis Pet** | 英語圏 | https://genesispetshop.com | `msgenesispet@gmail.com` | `"Super Bundle Novità"`・価格帯 (`283,90€ / 219,90€`) オーバーレイ | 📝 下書き済 (2026-12-17) | `r2421947589089966974` |
-| **3** | **HarleyBee Pet Boutique** | 英語圏 | https://harleybeepetboutique.com | `harleybeepetboutique@gmail.com` | 上部 `"HARLEYBEE PET BOUTIQUE"` ロゴテキスト | 📝 下書き済 (2026-12-17) | `r7469176365381235821` |
-| **4** | **ゴーゴーカレー公式ショップ** | 日本 | https://gogocurry.com | `ggcec@gogocurry.com` | 「温め不要！」「NEW」バッジ・赤丸プロモ帯 | 📝 下書き済 (2026-12-17) | `r-9176944420116551247` |
-| **5** | **K COFFEE** | 日本 | https://kcoffee.jp | `store@kcoffee.jp` | 「秀長ブレンド」左上丸バッジ「中深煎り Dark」＋右下茶帯（パッケージ本体印字は完全保護） | 📝 下書き済 (2026-12-17) | `r2040542745497520591` |
+| **1** | **All Gadget World** | 英語圏 | https://allgadgetworld.com | `sales@allgadgetworld.com` | 商品写真中央 `"Zero tools required"` テキスト | ⏰ 予約済 (12/18 01:30 JST) | `r3865603405388234466` |
+| **2** | **Genesis Pet** | 欧州 | https://genesispetshop.com | `msgenesispet@gmail.com` | `"Super Bundle Novità"`・価格帯 (`283,90€ / 219,90€`) オーバーレイ | ⏰ 予約済 (12/18 17:00 JST) | `r2421947589089966974` |
+| **3** | **HarleyBee Pet Boutique** | 英語圏 | https://harleybeepetboutique.com | `harleybeepetboutique@gmail.com` | 上部 `"HARLEYBEE PET BOUTIQUE"` ロゴテキスト | ⏸️ 見送り（バナー寄り） | `r7469176365381235821` |
+| **4** | **ゴーゴーカレー公式ショップ** | 日本 | https://gogocurry.com | `ggcec@gogocurry.com` | 「温め不要！」「NEW」バッジ・赤丸プロモ帯 | ⏸️ 見送り（バナー寄り） | `r-9176944420116551247` |
+| **5** | **K COFFEE** | 日本 | https://kcoffee.jp | `store@kcoffee.jp` | 「秀長ブレンド」左上丸バッジ「中深煎り Dark」＋右下茶帯（パッケージ本体印字は完全保護） | ⏰ 予約済 (12/18 09:00 JST) | `r2040542745497520591` |
 
 
 **日本語（国内Shopifyストア向け）:**
