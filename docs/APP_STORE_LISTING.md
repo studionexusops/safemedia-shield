@@ -9,28 +9,28 @@ This document contains the official metadata, copy, visual asset specifications,
 | Field | Submission Value (English) | Submission Value (Japanese) |
 | :--- | :--- | :--- |
 | **App Name** *(max 30 chars)* | `AdFeed Clean: Google Shopping` *(29 chars)* | `AdFeed Clean: Google Shopping` *(29文字)* |
-| **App Subtitle** *(max 61 chars)* | `Auto clean ad images for Google Shopping. Keep store badges.` *(60 chars)* | `自社ストアのセール帯を残し、Google広告の審査落ちを自動防止` *(30文字)* |
+| **App Subtitle** *(max 61 chars)* | `Fix GMC promo overlay bans via 3-min XML feed. Keep badges.` *(59 chars)* | `自社ストアのセール帯はそのまま。3分でGMC補助XML自動連携` *(30文字)* |
 | **Category** | Marketing & Conversion ➔ Advertising | マーケティング・コンバージョン ➔ 広告 |
 | **Subcategory** | Sourcing & Selling products ➔ Product feeds | 仕入れ・販売 ➔ 商品フィード |
 | **Primary Language** | English | 日本語（多言語対応） |
 | **Supported Languages** | English, Japanese | 英語、日本語 |
-| **Search Keywords / Tags** | `google shopping`, `ad policy`, `merchant center`, `watermark remover`, `promo badge`, `image clean`, `dual feed`, `feed management`, `ad feed`, `variant protection` | `Googleショッピング`, `Google広告`, `Merchant Center`, `透かし削除`, `セール帯`, `白抜き画像`, `商品フィード`, `審査落ち防止`, `バリアント保護` |
+| **Search Keywords / Tags** | `google shopping`, `promotional overlay`, `merchant center`, `supplemental feed`, `xml feed`, `watermark remover`, `promo badge`, `image clean`, `pmax`, `variant protection` | `Googleショッピング`, `プロモーション用のオーバーレイ`, `Merchant Center`, `補助フィード`, `XMLフィード`, `透かし削除`, `セール帯`, `白抜き画像`, `P-MAX`, `審査落ち防止` |
 
 ---
 
 ## 2. Key Benefits (Feature Bullets)
 
-### Benefit 1: Dual-Feed Smart Routing (No Compromise Between Store & Ads)
-- **EN**: **Keep High-Converting Badges on Store, Policy-Safe on Google Shopping.** Your online storefront keeps sales-driving discount badges, seasonal banners, and promo text. Our AI automatically generates policy-compliant, clean images into private product metafields for Google Merchant Center feeds.
-- **JA**: **自社ストアの売れるセール帯を残したまま、Google広告の審査落ちを回避。** 自社ストアには高い購入率（CVR）を生む装飾画像を維持しつつ、Google Merchant Centerフィード用にはAIが白抜きクリーン画像を専用メタフィールドへ自動格納します。
+### Benefit 1: 3-Minute GMC XML Supplemental Feed (No Compromise Between Store & Ads)
+- **EN**: **Keep High-Converting Badges on Store, Policy-Safe on Google Shopping.** Shopify's native Google & YouTube app cannot map separate image metafields. AdFeed Clean generates a live **GMC Supplemental XML Feed URL**—paste it once in Merchant Center (3 min) so Google gets clean `g:image_link` photos while your storefront keeps its sale badges.
+- **JA**: **自社ストアの売れるセール帯は不変。GMCへXML補助フィードを1回貼るだけ（3分）。** Shopify標準のGoogle & YouTubeアプリでは不可能な「広告用画像だけの差し替え」を、自動更新される**GMC準拠XML補助フィードURL**で実現。ストアのCVRを落とさずGoogle広告の審査落ちを回避します。
 
-### Benefit 2: Zero-UI Always-On Protection (Set It & Forget It)
-- **EN**: **Zero Manual Work. Instant Background Sync via Webhooks.** No complex photo editor or manual exports required. The moment you upload or update products in Shopify, our event-driven engine detects badges and generates clean images automatically in seconds.
-- **JA**: **手作業ゼロ・常時自動保護（ゼロUI / イベント駆動）。** 編集ソフトでの手作業は一切不要。Shopifyで通常通り商品を登録・更新するだけで、Webhookが即座に起動しバックグラウンドで自動的に処理が完結します。
+### Benefit 2: Zero-UI Always-On Protection (All Variants Cleaned in ~5s)
+- **EN**: **Zero Manual Editing. Instant Background Sync via Webhooks.** Upload promotional images to Shopify as usual. Our event-driven AI detects badges, ribbons, text, and watermarks across parent and all variant images in ~5 seconds, updating both your XML feed and private metafield (`safemedia.clean_ad_image_url`).
+- **JA**: **手作業ゼロ・全バリアント約5秒で自動クリーンアップ。** 通常通りShopifyに装飾画像を登録・更新するだけでWebhookが自動起動。親商品・全バリアントの文字や帯・透かしをAIが約5秒で消去し、XML補助フィードと専用メタフィールド（`safemedia.clean_ad_image_url`）を自動更新します。
 
 ### Benefit 3: 1-Click Rollback & Variant Lock (Store Integrity Standard)
-- **EN**: **1-Click Rollback. Built for Store & Variant Safety.** We never overwrite your master images without protection. Point-in-time secure cloud snapshots preserve every image URL and variant ID (`MediaImage`), allowing seamless 1-click restore.
-- **JA**: **1クリック・タイムマシン復元＆バリアント完全保護。** 元画像を直接破壊することは決してありません。安全なクラウドスナップショットにより、万一の際も1クリックで元画像とバリアント紐付けを速やかに復元できます。
+- **EN**: **100% Non-Destructive. 1-Click Rollback & Variant Protection.** Never overwrites master storefront images or breaks variant selectors (`MediaImage` IDs). Point-in-time cloud snapshots and an emergency circuit breaker keep your live catalog completely safe.
+- **JA**: **完全非破壊・1クリック復元＆バリアント完全保護。** 元画像やテーマ、カラー・サイズごとのバリアント紐付け（`MediaImage` ID）を一切壊しません。世代管理スナップショットによる1クリック復元と緊急停止スイッチを完備しています。
 
 ---
 
@@ -39,39 +39,39 @@ This document contains the official metadata, copy, visual asset specifications,
 ### English Version (for Shopify App Store Global)
 
 ```markdown
-# Protect Your Google Shopping Revenue Without Sacrificing Storefront Sales
+# Fix Google Shopping "Promotional Overlay" Disapprovals—Without Removing Storefront Sale Badges
 
-Google Merchant Center strictly prohibits promotional overlays—such as **"50% OFF" badges, watermarks, free shipping ribbons, and sales text**—on primary product images. Policy violations lead to item disapprovals and advertising interruptions.
+Google Merchant Center strictly prohibits promotional overlays—such as **"20% OFF" badges, "SALE" ribbons, "Free Shipping" callouts, and supplier watermarks**—on primary product images. Policy violations trigger item disapprovals and stall your Shopping & Performance Max (PMax) revenue.
 
-However, stripping promotional badges from your online store tanks your conversion rate. Merchandising badges drive urgency and sales.
+Yet stripping those badges from your Shopify storefront hurts conversion rate, and Shopify's native **Google & YouTube** app doesn't let you map a separate clean image metafield.
 
-**AdFeed Clean: Google Shopping solves this dilemma with automated Dual-Feed routing.**
-
----
-
-### How Dual-Feed Smart Routing Works
-
-1. **Upload As Usual:** Upload your promotional product photos to Shopify Admin as you normally do.
-2. **Automatic AI Inpainting:** Our event-driven pipeline automatically detects badges, text, and watermarks, inpainting a pristine, policy-compliant primary image in seconds.
-3. **Private Metafield Storage:** The clean image is saved to a dedicated Shopify product metafield (`safemedia.clean_ad_image_url`). Your storefront theme continues showing your original sales badges.
-4. **Google Shopping Integration:** Point your Google & YouTube channel or preferred feed management tool to the metafield image URL. Google receives clean images designed for editorial policy compliance; your shoppers get high-converting promo graphics.
+**AdFeed Clean: Google Shopping solves this in 3 minutes with an automated GMC Supplemental XML Feed.**
 
 ---
 
-### Built with Reliable Store Protection
+### How Dual-Feed Smart Routing Works (3-Minute Setup)
 
-* **Non-Destructive Routing:** Original master images and theme files are never overwritten.
-* **Variant Mapping Protection:** Multi-variant products (size, color, material) are verified before and after generation to ensure variant selectors never disconnect.
-* **1-Click Snapshot Restore:** Immutable point-in-time cloud snapshots enable seamless catalog restoration whenever needed.
-* **5-Product Free Canary Test:** Test the AI cleanup and variant preservation on a sample product before committing.
+1. **Upload As Usual:** Keep uploading high-converting promotional photos to Shopify Admin—your storefront and theme stay 100% untouched.
+2. **Automatic AI Cleanup (~5s/image):** Whenever you add or update a product, our background AI detects and removes badges, promo text, and watermarks across parent and **all variant images**.
+3. **Paste 1 XML URL into Google Merchant Center (3 Min):** Copy your auto-updating **GMC Supplemental RSS/XML Feed URL** from the dashboard and paste it once into *Merchant Center ➔ Settings ➔ Data sources ➔ Supplemental sources*. Google overrides **only `g:image_link`** with your clean images—no manual Photoshop, no CSV exports.
+4. **Works With Third-Party Feed Tools Too:** Clean URLs are also stored in a private product metafield (`safemedia.clean_ad_image_url`) for instant use with Simprosys, DataFeedWatch, Feedonomics, or Meta Catalog.
 
 ---
 
-### Pricing & Trial
+### Built for Live Store Safety (Fail-Safe Guarantee)
 
-* **$65.00 USD / month** (Flat-rate transparent subscription).
-* **14-Day Free Trial** on initial installation.
-* **5 Sample Preview Tests** included free.
+* **100% Non-Destructive:** Original storefront photos and theme files are never modified.
+* **All-Variant Mapping Protection:** Multi-variant products (size, color, style) are verified before and after processing so variant selectors never break.
+* **1-Click Snapshot Rollback:** Immutable cloud snapshots let you restore previous states in one click, backed by an emergency Circuit Breaker.
+* **Risk-Free Start:** Test AI quality on **5 free sample previews** before subscribing.
+
+---
+
+### Transparent Hybrid Pricing
+
+* **5 Free Canary Previews:** Verify AI cleanup quality and variant safety at $0 before committing.
+* **14-Day Free Trial:** Sync up to 50 live catalog images free for 14 days.
+* **$65.00 USD / month (Pro Plan):** Includes **500 images/month** at no extra charge ($0.05/image beyond 500, protected by a **$100/month hard safety cap** so you never face surprise bills).
 * No long-term commitments. Cancel anytime from your Shopify Admin.
 ```
 
@@ -80,39 +80,39 @@ However, stripping promotional badges from your online store tanks your conversi
 ### Japanese Version (日本語版)
 
 ```markdown
-# 自社ストアの「売れるセール帯」を残したまま、Googleショッピング広告の審査落ちを自動回避
+# 自社ストアの「売れるセール帯」を残したまま、3分でGoogleショッピングの画像審査落ちを自動回避
 
-Google Merchant Centerでは、商品メイン画像への**「セール帯」「割引バッジ」「送料無料アイコン」「透かし・テキスト」**の掲載が厳格に禁止されています。ポリシー違反と判定されると、広告配信停止やアカウント停止といった深刻な売上損失を招きます。
+Google Merchant Center（GMC）では、商品メイン画像への**「SALE帯」「20%OFFバッジ」「送料無料アイコン」「サプライヤー透かし・テキスト」**の掲載が厳格に禁止されており、「プロモーション用のオーバーレイ」として広告不承認・P-MAX配信停止の原因となります。
 
-しかし、広告の審査を通すために自社ストアの画像からセール帯を外してしまうと、今度はECサイト上の購入率（CVR）が大きく低下してしまいます。
+しかし、自社ストアの画像からセール帯を外すと購入率（CVR）が低下してしまい、Shopify標準の**「Google & YouTube」アプリでは広告用に別画像のメタフィールドを指定できません**。
 
-**「AdFeed Clean: Google Shopping」は、この構造的ジレンマを「デュアルフィード自動分離配信」で解決します。**
-
----
-
-### デュアルフィード自動分離配信の仕組み
-
-1. **通常通り画像をアップロード:** 通常通り、Shopify管理画面でセール帯や装飾の入った画像を商品に登録します。
-2. **AIが自動検知＆クリーンアップ:** Webhookが自動起動し、文字・セール帯・透かしをAIが高速検知＆自然に補完（インペインティング）します。
-3. **隠しメタフィールドへ格納:** 生成されたポリシー準拠クリーン画像は、Shopify商品の専用メタフィールド（`safemedia.clean_ad_image_url`）に格納されます。自社ストアの表示画像には一切手を加えません。
-4. **Googleショッピング広告へ自動連携:** Google広告フィードがメタフィールドのクリーン画像を参照することで、審査落ちリスクを効果的に回避できます。
+**『AdFeed Clean: Google Shopping』は、GMC準拠の「XML補助フィード」を自動生成することで、このジレンマを所要3分で完全自動化します。**
 
 ---
 
-### ストアの完全性を最優先する保護設計
+### デュアルフィード自動分離配信の仕組み（導入3分）
 
-* **非破壊アーキテクチャ:** 元画像やテーマの直接上書きは行いません。
-* **バリアント完全保護:** カラーやサイズごとの画像紐付け（`MediaImage` ID）を事前検証し、バリアント選択が外れる事故を徹底防止します。
-* **1クリック・タイムマシン復元:** 処理前に安全なクラウドストレージへイミュータブルスナップショットを退避。万一の際も1クリックで元画像とバリアント紐付けを速やかに復元できます。
-* **5件のカナリアテスト無料枠:** 契約前にサンプル商品でAIの仕上がりと安全性を確認できます。
+1. **通常通り画像をアップロード:** 自社ストアにはこれまで通りセール帯や装飾入りの商品画像を登録するだけ（ストア表示・テーマは1ピクセルも変更しません）。
+2. **AIが全バリアントを約5秒で自動白抜き:** 商品登録・更新のWebhookを検知し、親商品および**全バリアント画像**の文字・帯・透かしだけをAIが自然に消去します。
+3. **GMCにXML補助フィードURLを1回貼るだけ（3分）:** ダッシュボードで自動発行される**GMC準拠RSS/XML補助フィードURL**を、Google Merchant Centerの「データソース ➔ 補助ソース」に1回登録するだけ。広告用の `g:image_link` だけが常にクリーン画像へ自動上書きされます。
+4. **外部フィードツールとも連携可能:** 専用メタフィールド（`safemedia.clean_ad_image_url`）にも自動保存されるため、Simprosys・DataFeedWatch・Metaカタログ等でも即座に活用できます。
 
 ---
 
-### 料金プラン
+### ストアを絶対に壊さないフェイルセーフ設計
 
-* **月額 9,800円（$65.00 USD）**
-* **14日間の無料トライアル付き**
-* **5件のサンプルプレビュー無料枠**
+* **完全非破壊アーキテクチャ:** 元画像やテーマファイルの直接上書きは一切行いません。
+* **全バリアント紐付け保護:** カラー・サイズ等の `MediaImage` IDを前後検証し、バリアント選択が外れる事故を徹底防止します。
+* **1クリック・タイムマシン復元＆緊急停止:** 世代管理クラウドスナップショットからいつでも1クリックで復元可能。万一の緊急停止スイッチも完備しています。
+* **リスクゼロで事前検証:** 課金前に**5商品の無料カナリアテスト**でAIの仕上がりと安全性を確認できます。
+
+---
+
+### 安心のハイブリッド料金プラン
+
+* **5件の無料カナリアプレビュー:** 課金前に無料でAI品質とバリアント保護を検証可能。
+* **14日間の無料トライアル:** 最大50枚まで本番カタログ同期・GMC連携を無料検証。
+* **月額 $65.00 USD（約9,800円）:** 月間**500枚まで追加費用なし**（501枚目以降は $0.05/枚、想定外の請求を防ぐ**月間上限 $100 セーフティキャップ付き**）。
 * 契約縛りなし。Shopify管理画面からいつでも1クリックで解約可能。
 ```
 
@@ -133,12 +133,12 @@ All visual assets have been generated at exact platform specifications and are s
 
 ## 5. Pricing Plan Setup in Shopify Partner Dashboard
 
-* **Plan Type**: Recurring Application Charge
+* **Plan Type**: Hybrid Recurring + Usage Application Charge
 * **Plan Name**: `AdFeed Clean Pro`
-* **Price**: `$65.00 USD`
+* **Price**: `$65.00 USD` (Includes 500 images/month)
 * **Billing Interval**: Every 30 days
-* **Trial Days**: `14`
-* **Capped Amount / Usage Charges**: None (Flat-rate)
+* **Trial Days**: `14` (Up to 50 live catalog images during trial + 5 free canary previews before billing)
+* **Capped Amount / Usage Charges**: `$0.05/image` over 500 images/month, hard-capped at `$100.00 USD/month` safety cap
 * **Terms of Service Liability Cap**: Capped at 1 month fee ($65.00 USD / ¥9,800 JPY).
 * **Refund / Cancellation Policy**: Managed directly through Shopify App Billing. Uninstalling the app cancels future billing immediately.
 
